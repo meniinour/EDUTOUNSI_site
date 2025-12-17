@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>EDUEXCHANGE – Le marché intelligent du savoir étudiant</title>
+  <meta name="description" content="Plateforme de ressources académiques entre étudiants : acheter livres annotés prépa, partager projets ingénierie, fiches de révision médecine, datasets machine learning." />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <div class="container">
+        <a href="index.html" class="logo-container">
+          <img src="EduExchange_logo.png" alt="EDUEXCHANGE Logo" class="logo-img" />
+        </a>
+        <ul class="nav-menu">
+          <li><a href="index.html" class="active">Accueil</a></li>
+          <li><a href="rebook-corner.html">Livres</a></li>
+          <li><a href="doclab.html">Documents</a></li>
+          <li><a href="code-data-pool.html">Code & Data</a></li>
+          <li><a href="pitchfactory.html">Templates</a></li>
+          <li><a href="projectkit-store.html">Kits</a></li>
+          <li><a href="matieres.html">Matières</a></li>
+          <li><a href="upload.html">Déposer</a></li>
+        </ul>
+        <div class="nav-actions" id="nav-actions">
+          <div id="user-menu" class="user-menu-container">
+            <a href="#login-modal" class="btn-login" onclick="openModal('login-modal'); return false;">Se connecter</a>
+            <a href="#signup-modal" class="btn-signup" onclick="openModal('signup-modal'); return false;">Créer un compte</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero-search">
+      <div class="container">
+        <div class="hero-content">
+          <h1>Ressources académiques entre étudiants</h1>
+          <p class="hero-slogan">✨ Le marché intelligent du savoir étudiant ✨</p>
+          <p class="subtitle">Achetez, vendez et partagez vos ressources pédagogiques</p>
+        </div>
+        <div class="search-box">
+          <input type="text" id="search-input" placeholder="Rechercher par matière, faculté ou ressource..." />
+          <button onclick="performSearch()">Rechercher</button>
+        </div>
+        <div class="search-filters">
+          <select id="filter-faculty">
+            <option value="">Toutes les facultés</option>
+            <option value="medecine">Médecine</option>
+            <option value="droit">Droit</option>
+            <option value="ingenierie">Ingénierie</option>
+            <option value="economie">Économie</option>
+            <option value="prepa">Prépa</option>
+          </select>
+          <select id="filter-matiere">
+            <option value="">Toutes les matières</option>
+            <option value="mathematiques">Mathématiques</option>
+            <option value="physique">Physique</option>
+            <option value="droit">Droit</option>
+            <option value="medecine">Médecine</option>
+          </select>
+        </div>
+        <div id="search-results" class="search-results hidden"></div>
+      </div>
+    </section>
+
+    <section class="universities-section">
+      <div class="container">
+        <div class="section-header-with-action">
+          <h2>Communautés universitaires</h2>
+          <button class="btn-create-community" onclick="openModal('create-community-modal')">+ Créer une communauté</button>
+        </div>
+        <div class="universities-grid">
+          <div class="university-card">
+            <div class="university-icon">🏥</div>
+            <h3>Faculté de Médecine</h3>
+            <p>1,234 documents · 456 étudiants</p>
+            <button class="btn-follow" onclick="viewCommunity('medecine', 'Faculté de Médecine')">Voir la communauté</button>
+          </div>
+          <div class="university-card">
+            <div class="university-icon">⚖️</div>
+            <h3>Faculté de Droit</h3>
+            <p>987 documents · 321 étudiants</p>
+            <button class="btn-follow" onclick="viewCommunity('droit', 'Faculté de Droit')">Voir la communauté</button>
+          </div>
+          <div class="university-card">
+            <div class="university-icon">🔧</div>
+            <h3>École d'Ingénierie</h3>
+            <p>1,567 documents · 678 étudiants</p>
+            <button class="btn-follow" onclick="viewCommunity('ingenierie', 'École d\'Ingénierie')">Voir la communauté</button>
+          </div>
+          <div class="university-card">
+            <div class="university-icon">📊</div>
+            <h3>Faculté d'Économie</h3>
+            <p>876 documents · 234 étudiants</p>
+            <button class="btn-follow" onclick="viewCommunity('economie', 'Faculté d\'Économie')">Voir la communauté</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="popular-universities-section">
+      <div class="container">
+        <h2>Universités les plus populaires</h2>
+        <p class="section-subtitle">Rejoignez les communautés étudiantes des meilleures universités</p>
+        
+        <!-- Search Filters -->
+        <div class="university-filters">
+          <div class="filter-group">
+            <label>Rechercher par pays :</label>
+            <select id="filter-country" onchange="filterUniversities()">
+              <option value="">Tous les pays</option>
+              <option value="france">🇫🇷 France</option>
+              <option value="belgique">🇧🇪 Belgique</option>
+              <option value="suisse">🇨🇭 Suisse</option>
+              <option value="canada">🇨🇦 Canada</option>
+              <option value="maroc">🇲🇦 Maroc</option>
+              <option value="tunisie" selected>🇹🇳 Tunisie</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>Rechercher par faculté :</label>
+            <select id="filter-faculty-type" onchange="filterUniversities()">
+              <option value="">Toutes les facultés</option>
+              <option value="medecine">Médecine</option>
+              <option value="droit">Droit</option>
+              <option value="ingenierie">Ingénierie</option>
+              <option value="informatique">Informatique</option>
+              <option value="economie">Économie</option>
+              <option value="multimedia">Multimédia</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <input type="text" id="search-university" placeholder="Rechercher une université..." onkeyup="filterUniversities()" />
+            <button class="btn-search-university" onclick="filterUniversities()">🔍 Rechercher</button>
+          </div>
+        </div>
+        
+        <!-- France -->
+        <div class="country-section" data-country="france">
+          <div class="country-header">
+            <span class="country-flag">🇫🇷</span>
+            <h3>France</h3>
+          </div>
+          <div class="universities-list">
+            <div class="university-item" data-faculty="all">
+              <div class="university-logo">🎓</div>
+              <div class="university-details">
+                <h4>Université Paris-Sorbonne</h4>
+                <p>Paris, France</p>
+                <div class="university-stats">
+                  <span>📚 12,456 documents</span>
+                  <span>👥 8,234 étudiants</span>
+                </div>
+              </div>
+              <div class="university-actions">
+                <button class="btn-view-courses" onclick="viewUniversityCourses('paris-sorbonne', 'Université Paris-Sorbonne')">Voir les matières</button>
+                <button class="btn-join-university" onclick="joinUniversity('paris-sorbonne')">Rejoindre</button>
+              </div>
+            </div>
+
+            <div class="university-item" data-faculty="all">
+              <div class="university-logo">🎓</div>
+              <div class="university-details">
+                <h4>Université Pierre et Marie Curie (Sorbonne Université)</h4>
+                <p>Paris, France</p>
+                <div class="university-stats">
+                  <span>📚 10,234 documents</span>
+                  <span>👥 6,789 étudiants</span>
+                </div>
+              </div>
+              <div class="university-actions">
+                <button class="btn-view-courses" onclick="viewUniversityCourses('upmc', 'Sorbonne Université')">Voir les matières</button>
+                <button class="btn-join-university" onclick="joinUniversity('upmc')">Rejoindre</button>
+              </div>
+            </div>
+
+            <div class="university-item" data-faculty="droit">
+              <div class="university-logo">🎓</div>
+              <div class="university-details">
+                <h4>Université Panthéon-Sorbonne</h4>
+                <p>Paris, France</p>
+                <div class="university-stats">
+                  <span>📚 9,876 documents</span>
+                  <span>👥 5,432 étudiants</span>
+                </div>
+              </div>
+              <div class="university-actions">
+                <button class="btn-view-courses" onclick="viewUniversityCourses('pantheon-sorbonne', 'Université Panthéon-Sorbonne')">Voir les matières</button>
+                <button class="btn-join-university" onclick="joinUniversity('pantheon-sorbonne')">Rejoindre</button>
+              </div>
+            </div>
+
+            <div class="university-item" data-faculty="ingenierie">
+              <div class="university-logo">🎓</div>
+              <div class="university-details">
+                <h4>École Polytechnique</h4>
+                <p>Palaiseau, France</p>
+                <div class="university-stats">
+                  <span>📚 8,543 documents</span>
+                  <span>👥 4,567 étudiants</span>
+                </div>
+              </div>
+              <div class="university-actions">
+                <button class="btn-view-courses" onclick="viewUniversityCourses('polytechnique', 'École Polytechnique')">Voir les matières</button>
+                <button class="btn-join-university" onclick="joinUniversity('polytechnique')">Rejoindre</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Belgique -->
+        <div class="country-section" data-country="belgique">
+          <div class="country-header">
+            <span class="country-flag">🇧🇪</span>
+            <h3>Belgique</h3>
+          </div>
+          <div class="universities-list">
+            <div class="university-item" data-faculty="all">
+              <div class="university-logo">🎓</div>
+              <div class="university-details">
+                <h4>Université Libre de Bruxelles (ULB)</h4>
+                <p>Bruxelles, Belgique</p>
+                <div class="university-stats">
+                  <span>📚 7,654 documents</span>
+                  <span>👥 4,321 étudiants</span>
+                </div>
+              </div>
+              <div class="university-actions">
+                <button class="btn-view-courses" onclick="viewUniversityCourses('ulb', 'Université Libre de Bruxelles')">Voir les matières</button>
+                <button class="btn-join-university" onclick="joinUniversity('ulb')">Rejoindre</button>
+              </div>
+            </div>
+
+            <div class="university-item" data-faculty="all">
+              <div class="university-logo">🎓</div>
+              <div class="university-details">
+                <h4>Université Catholique de Louvain (UCL)</h4>
+                <p>Louvain-la-Neuve, Belgique</p>
+                <div class="university-stats">
+                  <span>📚 6,789 documents</span>
+                  <span>👥 3,876 étudiants</span>
+                </div>
+              </div>
+              <div class="university-actions">
+                <button class="btn-view-courses" onclick="viewUniversityCourses('ucl', 'Université Catholique de Louvain')">Voir les matières</button>
+                <button class="btn-join-university" onclick="joinUniversity('ucl')">Rejoindre</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Suisse -->
+        <div class="country-section" data-country="suisse">
+          <div class="country-header">
+            <span class="country-flag">🇨🇭</span>
+            <h3>Suisse</h3>
+          </div>
+          <div class="universities-list">
+            <div class="university-item" data-faculty="ingenierie">
+              <div class="university-logo">🎓</div>
+              <div class="university-details">
+                <h4>École Polytechnique Fédérale de Lausanne (EPFL)</h4>
+                <p>Lausanne, Suisse</p>
+                <div class="university-stats">
+                  <span>📚 9,123 documents</span>
+                  <span>👥 5,678 étudiants</span>
+                </div>
+              </div>
+              <div class="university-actions">
+                <button class="btn-view-courses" onclick="viewUniversityCourses('epfl', 'École Polytechnique Fédérale de Lausanne')">Voir les matières</button>
+                <button class="btn-join-university" onclick="joinUniversity('epfl')">Rejoindre</button>
+              </div>
+            </div>
+
+            <div class="university-item" data-faculty="all">
+              <div class="university-logo">🎓</div>
+              <div class="university-details">
+                <h4>Université de Genève</h4>
+                <p>Genève, Suisse</p>
+                <div class="university-stats">
+                  <span>📚 7,890 documents</span>
+                  <span>👥 4,234 étudiants</span>
+                </div>
+              </div>
+              <div class="university-actions">
+                <button class="btn-view-courses" onclick="viewUniversityCourses('unige', 'Université de Genève')">Voir les matières</button>
+                <button class="btn-join-university" onclick="joinUniversity('unige')">Rejoindre</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Canada -->
+        <div class="country-section" data-country="canada">
+          <div class="country-header">
+            <span class="country-flag">🇨🇦</span>
+            <h3>Canada</h3>
+          </div>
+          <div class="universities-list">
+            <div class="university-item" data-faculty="all">
+              <div class="university-logo">🎓</div>
+              <div class="university-details">
+                <h4>Université de Montréal</h4>
+                <p>Montréal, Canada</p>
+                <div class="university-stats">
+                  <span>📚 11,234 documents</span>
+                  <span>👥 7,654 étudiants</span>
+                </div>
+              </div>
+              <div class="university-actions">
+                <button class="btn-view-courses" onclick="viewUniversityCourses('umontreal', 'Université de Montréal')">Voir les matières</button>
+                <button class="btn-join-university" onclick="joinUniversity('umontreal')">Rejoindre</button>
+              </div>
+            </div>
+
+            <div class="university-item" data-faculty="all">
+              <div class="university-logo">🎓</div>
+              <div class="university-details">
+                <h4>Université Laval</h4>
+                <p>Québec, Canada</p>
+                <div class="university-stats">
+                  <span>📚 8,765 documents</span>
+                  <span>👥 5,432 étudiants</span>
+                </div>
+              </div>
+              <div class="university-actions">
+                <button class="btn-view-courses" onclick="viewUniversityCourses('laval', 'Université Laval')">Voir les matières</button>
+                <button class="btn-join-university" onclick="joinUniversity('laval')">Rejoindre</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Maroc -->
+        <div class="country-section" data-country="maroc">
+          <div class="country-header">
+            <span class="country-flag">🇲🇦</span>
+            <h3>Maroc</h3>
+          </div>
+          <div class="universities-list">
+            <div class="university-item" data-faculty="all">
+              <div class="university-logo">🎓</div>
+              <div class="university-details">
+                <h4>Université Mohammed V</h4>
+                <p>Rabat, Maroc</p>
+                <div class="university-stats">
+                  <span>📚 6,543 documents</span>
+                  <span>👥 4,321 étudiants</span>
+                </div>
+              </div>
+              <div class="university-actions">
+                <button class="btn-view-courses" onclick="viewUniversityCourses('um5', 'Université Mohammed V')">Voir les matières</button>
+                <button class="btn-join-university" onclick="joinUniversity('um5')">Rejoindre</button>
+              </div>
+            </div>
+
+            <div class="university-item" data-faculty="all">
+              <div class="university-logo">🎓</div>
+              <div class="university-details">
+                <h4>Université Hassan II</h4>
+                <p>Casablanca, Maroc</p>
+                <div class="university-stats">
+                  <span>📚 5,432 documents</span>
+                  <span>👥 3,876 étudiants</span>
+                </div>
+              </div>
+              <div class="university-actions">
+                <button class="btn-view-courses" onclick="viewUniversityCourses('uh2', 'Université Hassan II')">Voir les matières</button>
+                <button class="btn-join-university" onclick="joinUniversity('uh2')">Rejoindre</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tunisie -->
+        <div class="country-section" data-country="tunisie">
+          <div class="country-header">
+            <span class="country-flag">🇹🇳</span>
+            <h3>Tunisie</h3>
+            <button class="btn-add-faculty" onclick="openModal('add-faculty-modal')">+ Ajouter une faculté</button>
+          </div>
+          <div class="universities-list">
+            <div class="university-item" data-faculty="informatique multimedia">
+              <div class="university-logo">💻</div>
+              <div class="university-details">
+                <h4>Institut Supérieur d'Informatique et Multimédia de Sfax</h4>
+                <p>Sfax, Tunisie</p>
+                <div class="university-stats">
+                  <span>📚 4,876 documents</span>
+                  <span>👥 3,234 étudiants</span>
+                </div>
+                <div class="university-tags">
+                  <span class="tag">Informatique</span>
+                  <span class="tag">Multimédia</span>
+                  <span class="tag">Développement Web</span>
+                </div>
+              </div>
+              <div class="university-actions">
+                <button class="btn-view-details" onclick="viewUniversityDetails('isims')">Voir tous les détails</button>
+                <button class="btn-view-courses" onclick="viewUniversityCourses('isims', 'Institut Supérieur d\'Informatique et Multimédia de Sfax')">Voir les matières</button>
+                <button class="btn-join-university" onclick="joinUniversity('isims')">Rejoindre</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- University Courses Modal -->
+    <div id="courses-modal" class="modal">
+      <div class="modal-content modal-large">
+        <span class="modal-close" onclick="closeModal('courses-modal')">&times;</span>
+        <h2 id="modal-university-name">Matières et cours</h2>
+        <div id="courses-list" class="courses-modal-list">
+          <!-- Courses will be loaded here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- University Details Modal -->
+    <div id="university-details-modal" class="modal">
+      <div class="modal-content modal-large">
+        <span class="modal-close" onclick="closeModal('university-details-modal')">&times;</span>
+        <div id="university-details-content">
+          <!-- University details will be loaded here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Create Community Modal -->
+    <div id="create-community-modal" class="modal">
+      <div class="modal-content">
+        <span class="modal-close" onclick="closeModal('create-community-modal')">&times;</span>
+        <h2>Créer une communauté</h2>
+        <form onsubmit="createCommunity(event)">
+          <input type="text" id="community-name" placeholder="Nom de la communauté" required />
+          <select id="community-type" required>
+            <option value="">Type de communauté</option>
+            <option value="faculty">Faculté</option>
+            <option value="club">Club étudiant</option>
+            <option value="association">Association</option>
+          </select>
+          <textarea id="community-description" placeholder="Description" rows="4"></textarea>
+          <button type="submit">Créer la communauté</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Community View Modal -->
+    <div id="community-modal" class="modal">
+      <div class="modal-content modal-large">
+        <span class="modal-close" onclick="closeModal('community-modal')">&times;</span>
+        <h2 id="community-name">Communauté</h2>
+        <div class="community-tabs">
+          <button class="tab-btn active" onclick="showCommunityTab('documents')">📚 Documents</button>
+          <button class="tab-btn" onclick="showCommunityTab('members')">👥 Membres</button>
+        </div>
+        <div id="community-documents" class="community-tab-content active">
+          <div id="community-docs-list"></div>
+        </div>
+        <div id="community-members" class="community-tab-content">
+          <div id="community-members-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Faculty Modal -->
+    <div id="add-faculty-modal" class="modal">
+      <div class="modal-content">
+        <span class="modal-close" onclick="closeModal('add-faculty-modal')">&times;</span>
+        <h2>Ajouter une faculté</h2>
+        <form onsubmit="addFaculty(event)">
+          <input type="text" id="faculty-name" placeholder="Nom de la faculté" required />
+          <select id="faculty-country" required>
+            <option value="">Sélectionner le pays</option>
+            <option value="tunisie" selected>Tunisie</option>
+            <option value="france">France</option>
+            <option value="belgique">Belgique</option>
+            <option value="suisse">Suisse</option>
+            <option value="canada">Canada</option>
+            <option value="maroc">Maroc</option>
+          </select>
+          <select id="faculty-type" required>
+            <option value="">Type de faculté</option>
+            <option value="medecine">Médecine</option>
+            <option value="droit">Droit</option>
+            <option value="ingenierie">Ingénierie</option>
+            <option value="informatique">Informatique</option>
+            <option value="economie">Économie</option>
+            <option value="multimedia">Multimédia</option>
+          </select>
+          <input type="text" id="faculty-city" placeholder="Ville" required />
+          <button type="submit">Ajouter la faculté</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Document Viewer Modal -->
+    <div id="document-modal" class="modal">
+      <div class="modal-content modal-large">
+        <span class="modal-close" onclick="closeModal('document-modal')">&times;</span>
+        <h2 id="document-title">Visualisation du document</h2>
+        <div id="document-content" class="document-viewer">
+          <!-- Document content will be loaded here -->
+        </div>
+      </div>
+    </div>
+
+    <section class="categories">
+      <div class="container">
+        <h2>Explorez nos catégories</h2>
+        <div class="category-grid">
+          <a href="rebook-corner.html" class="category-card">
+            <div class="category-icon">📚</div>
+            <h3>ReBook Corner</h3>
+            <p>Livres de cours annotés, surlignés, commentés. Filtre par filière : médecine, droit, ingénierie, prépa.</p>
+            <span class="category-link">Voir les livres →</span>
+          </a>
+
+          <a href="doclab.html" class="category-card">
+            <div class="category-icon">📄</div>
+            <h3>DocLab</h3>
+            <p>Mémoires, rapports de stage, fiches de révision, polycopiés. Système de notation et recommandations.</p>
+            <span class="category-link">Explorer les documents →</span>
+          </a>
+
+          <a href="code-data-pool.html" class="category-card">
+            <div class="category-icon">💻</div>
+            <h3>Code & Data Pool</h3>
+            <p>Scripts, jeux de données, modèles 3D, simulations. Pour projets info, data science, ingénierie.</p>
+            <span class="category-link">Accéder au code →</span>
+          </a>
+
+          <a href="pitchfactory.html" class="category-card">
+            <div class="category-icon">🎨</div>
+            <h3>PitchFactory</h3>
+            <p>Templates de présentation (PPT, Canva), soutenances réussies. Conseils oratoires et structures types.</p>
+            <span class="category-link">Voir les templates →</span>
+          </a>
+
+          <a href="projectkit-store.html" class="category-card">
+            <div class="category-icon">🛠️</div>
+            <h3>ProjectKIT Store</h3>
+            <p>Kits de démarrage projets techniques : électronique, robotique, dev web. Composants + documentation + code.</p>
+            <span class="category-link">Découvrir les kits →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="popular-resources">
+      <div class="container">
+        <h2>Ressources populaires</h2>
+        <div class="resource-list">
+          <div class="resource-item" data-resource='{"title":"Livre annoté prépa MPSI - Mathématiques","price":25,"id":1,"image":"https://via.placeholder.com/150x200?text=Livre+MPSI","faculty":"prepa","matiere":"mathematiques"}'>
+            <div class="resource-image">
+              <img src="https://via.placeholder.com/150x200?text=Livre+MPSI" alt="Livre annoté prépa MPSI" />
+            </div>
+            <div class="resource-info">
+              <h3>Livre annoté prépa MPSI - Mathématiques</h3>
+              <p>Manuel complet avec annotations détaillées, exercices résolus et astuces concours</p>
+              <div class="resource-meta">
+                <span>Prépa scientifique</span>
+                <span>Mathématiques</span>
+                <span class="rating">★★★★★ (4.8)</span>
+                <span class="price">83 TND</span>
+              </div>
+            </div>
+            <div class="resource-actions">
+              <button class="btn-view" onclick="viewDocument(1)">Voir</button>
+              <button class="btn-add-cart" onclick="handlePurchase(1, 'Livre annoté prépa MPSI - Mathématiques', 25)">Acheter</button>
+            </div>
+          </div>
+
+          <div class="resource-item" data-resource='{"title":"Fiches de révision médecine dentaire","price":12,"id":2,"image":"https://via.placeholder.com/150x200?text=Fiches+Med","faculty":"medecine","matiere":"medecine"}'>
+            <div class="resource-image">
+              <img src="https://via.placeholder.com/150x200?text=Fiches+Med" alt="Fiches de révision médecine" />
+            </div>
+            <div class="resource-info">
+              <h3>Fiches de révision médecine dentaire</h3>
+              <p>Fiches complètes par chapitre avec schémas et QCM pour examens</p>
+              <div class="resource-meta">
+                <span>Médecine</span>
+                <span>Anatomie</span>
+                <span class="rating">★★★★☆ (4.6)</span>
+                <span class="price">40 TND</span>
+              </div>
+            </div>
+            <div class="resource-actions">
+              <button class="btn-view" onclick="viewDocument(2)">Voir</button>
+              <button class="btn-add-cart" onclick="handlePurchase(2, 'Fiches de révision médecine dentaire', 12)">Acheter</button>
+            </div>
+          </div>
+
+          <div class="resource-item" data-resource='{"title":"Dataset pour projet machine learning étudiant","price":0,"id":3,"image":"https://via.placeholder.com/150x200?text=Dataset+ML","faculty":"ingenierie","matiere":"informatique"}'>
+            <div class="resource-image">
+              <img src="https://via.placeholder.com/150x200?text=Dataset+ML" alt="Dataset machine learning" />
+            </div>
+            <div class="resource-info">
+              <h3>Dataset pour projet machine learning étudiant</h3>
+              <p>Jeu de données nettoyé avec notebook Jupyter et exemples d'analyse</p>
+              <div class="resource-meta">
+                <span>Data Science</span>
+                <span>Machine Learning</span>
+                <span class="rating">★★★★★ (4.9)</span>
+                <span class="price">Gratuit</span>
+              </div>
+            </div>
+            <div class="resource-actions">
+              <button class="btn-view" onclick="viewDocument(3)">Voir</button>
+              <button class="btn-download" onclick="handlePurchase(3, 'Dataset pour projet machine learning étudiant', 0)">Télécharger</button>
+            </div>
+          </div>
+
+          <div class="resource-item" data-resource='{"title":"Template PowerPoint soutenance master","price":8,"id":4,"image":"https://via.placeholder.com/150x200?text=Template+PPT","faculty":"economie","matiere":"presentation"}'>
+            <div class="resource-image">
+              <img src="https://via.placeholder.com/150x200?text=Template+PPT" alt="Template PowerPoint" />
+            </div>
+            <div class="resource-info">
+              <h3>Template PowerPoint soutenance master</h3>
+              <p>Modèle professionnel avec structure type et conseils de présentation</p>
+              <div class="resource-meta">
+                <span>Présentation</span>
+                <span>Master</span>
+                <span class="rating">★★★★☆ (4.7)</span>
+                <span class="price">26 TND</span>
+              </div>
+            </div>
+            <div class="resource-actions">
+              <button class="btn-view" onclick="viewDocument(4)">Voir</button>
+              <button class="btn-add-cart" onclick="handlePurchase(4, 'Template PowerPoint soutenance master', 8)">Acheter</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Shopping Cart Bottom Bar -->
+  <div id="cart-bottom-bar" class="cart-bottom-bar">
+    <div class="cart-bottom-content">
+      <div class="cart-info">
+        <span class="cart-icon-bottom">🛒</span>
+        <span class="cart-count" id="cart-count-bottom">0 article(s)</span>
+        <span class="cart-total-bottom">Total : <strong id="cart-total-bottom">0 TND</strong></span>
+      </div>
+      <div class="cart-bottom-actions">
+        <button class="btn-view-cart" onclick="toggleCartBottom()">Voir le panier</button>
+        <button class="btn-checkout-bottom" onclick="checkout()">Valider</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cart Sidebar -->
+  <div id="cart-sidebar" class="cart-sidebar">
+    <div class="cart-header">
+      <h2>Mon Panier</h2>
+      <button class="cart-close" onclick="toggleCartBottom()">&times;</button>
+    </div>
+    <div class="cart-items" id="cart-items">
+      <p class="cart-empty">Votre panier est vide</p>
+    </div>
+    <div class="cart-footer">
+      <div class="cart-total">
+        <strong>Total : <span id="cart-total">0 TND</span></strong>
+      </div>
+      <button class="btn-checkout" onclick="checkout()">Valider le panier</button>
+    </div>
+  </div>
+
+  <!-- Login Modal -->
+  <div id="login-modal" class="modal">
+    <div class="modal-content">
+      <span class="modal-close" onclick="closeModal('login-modal')">&times;</span>
+      <h2>Se connecter</h2>
+      <form onsubmit="handleLogin(event)" id="login-form">
+        <input type="email" id="login-email" placeholder="Email étudiant" required />
+        <span class="error-message" id="login-email-error"></span>
+        <input type="password" id="login-password" placeholder="Mot de passe" required />
+        <span class="error-message" id="login-password-error"></span>
+        <button type="submit">Se connecter</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Signup Modal -->
+  <div id="signup-modal" class="modal">
+    <div class="modal-content">
+      <span class="modal-close" onclick="closeModal('signup-modal')">&times;</span>
+      <h2>Créer un compte</h2>
+      <form onsubmit="handleSignup(event)" id="signup-form">
+        <input type="text" id="signup-name" placeholder="Nom complet" required />
+        <input type="email" id="signup-email" placeholder="Email étudiant" required />
+        <span class="error-message" id="signup-email-error"></span>
+        <input type="password" id="signup-password" placeholder="Mot de passe (min. 8 caractères)" required />
+        <span class="error-message" id="signup-password-error"></span>
+        <select id="signup-faculty" required>
+          <option value="">Sélectionner votre faculté</option>
+          <option value="medecine">Médecine</option>
+          <option value="droit">Droit</option>
+          <option value="ingenierie">Ingénierie</option>
+          <option value="economie">Économie</option>
+          <option value="prepa">Prépa</option>
+        </select>
+        <button type="submit">Créer mon compte</button>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <div class="footer-brand">
+        <div class="footer-logo-text">
+          <span class="footer-logo-name">EDUEXCHANGE</span>
+          <span class="footer-logo-slogan">Le marché intelligent du savoir étudiant</span>
+        </div>
+      </div>
+      <p>&copy; 2025 EDUEXCHANGE – Le marché intelligent du savoir étudiant</p>
+      <nav class="footer-nav">
+        <a href="index.html">Accueil</a>
+        <a href="rebook-corner.html">ReBook Corner</a>
+        <a href="doclab.html">DocLab</a>
+        <a href="code-data-pool.html">Code & Data Pool</a>
+        <a href="pitchfactory.html">PitchFactory</a>
+        <a href="projectkit-store.html">ProjectKIT Store</a>
+        <a href="matieres.html">Matières</a>
+        <a href="upload.html">Déposer</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="nav-common.js"></script>
+</body>
+</html>

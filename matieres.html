@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Matières et Cours – EDUEXCHANGE</title>
+  <meta name="description" content="Parcourez les matières et cours disponibles par faculté. Ajoutez des cours à votre bibliothèque pour recevoir des recommandations." />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <div class="container">
+        <a href="index.html" class="logo-container">
+          <img src="EduExchange_logo.png" alt="EDUEXCHANGE Logo" class="logo-img" />
+        </a>
+        <ul class="nav-menu">
+          <li><a href="index.html">Accueil</a></li>
+          <li><a href="rebook-corner.html">Livres</a></li>
+          <li><a href="doclab.html">Documents</a></li>
+          <li><a href="code-data-pool.html">Code & Data</a></li>
+          <li><a href="pitchfactory.html">Templates</a></li>
+          <li><a href="projectkit-store.html">Kits</a></li>
+          <li><a href="matieres.html" class="active">Matières</a></li>
+          <li><a href="upload.html">Déposer</a></li>
+        </ul>
+        <div class="nav-actions" id="nav-actions">
+          <div id="user-menu" class="user-menu-container">
+            <a href="index.html#login-modal" class="btn-login">Se connecter</a>
+            <a href="index.html#signup-modal" class="btn-signup">Créer un compte</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-header">
+      <div class="container">
+        <h1>Matières et Cours</h1>
+        <p>Ajoutez des cours à votre bibliothèque pour recevoir des recommandations et être notifié quand de nouveaux documents sont publiés.</p>
+      </div>
+    </section>
+
+    <section class="matieres-content">
+      <div class="container">
+        <div class="matieres-header">
+          <h2>Voici quelques cours populaires de votre université</h2>
+          <p>Ou cherchez vos cours :</p>
+          <div class="search-box-matieres">
+            <input type="text" id="search-courses" placeholder="Chercher par nom de cours ou code" />
+            <button onclick="searchCourses()">🔍</button>
+          </div>
+        </div>
+
+        <div class="faculty-section">
+          <h3>🏥 Faculté de Médecine</h3>
+          <div class="courses-list">
+            <div class="course-item">
+              <div class="course-icon">📚</div>
+              <div class="course-info">
+                <h4>Anatomie Humaine</h4>
+                <p>Médecine (Licence)</p>
+                <div class="course-stats">
+                  <span>📄 234 documents</span>
+                  <span>👥 456 étudiants</span>
+                </div>
+              </div>
+              <button class="btn-follow-course" onclick="followCourse('anatomie-humaine')">Suivre</button>
+            </div>
+
+            <div class="course-item">
+              <div class="course-icon">📚</div>
+              <div class="course-info">
+                <h4>Physiologie</h4>
+                <p>Médecine (Licence)</p>
+                <div class="course-stats">
+                  <span>📄 189 documents</span>
+                  <span>👥 321 étudiants</span>
+                </div>
+              </div>
+              <button class="btn-follow-course" onclick="followCourse('physiologie')">Suivre</button>
+            </div>
+
+            <div class="course-item">
+              <div class="course-icon">📚</div>
+              <div class="course-info">
+                <h4>Biochimie</h4>
+                <p>Médecine (Licence)</p>
+                <div class="course-stats">
+                  <span>📄 156 documents</span>
+                  <span>👥 278 étudiants</span>
+                </div>
+              </div>
+              <button class="btn-follow-course" onclick="followCourse('biochimie')">Suivre</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="faculty-section">
+          <h3>⚖️ Faculté de Droit</h3>
+          <div class="courses-list">
+            <div class="course-item">
+              <div class="course-icon">📚</div>
+              <div class="course-info">
+                <h4>Droit Constitutionnel</h4>
+                <p>Droit (L1)</p>
+                <div class="course-stats">
+                  <span>📄 312 documents</span>
+                  <span>👥 567 étudiants</span>
+                </div>
+              </div>
+              <button class="btn-follow-course" onclick="followCourse('droit-constitutionnel')">Suivre</button>
+            </div>
+
+            <div class="course-item">
+              <div class="course-icon">📚</div>
+              <div class="course-info">
+                <h4>Droit Civil</h4>
+                <p>Droit (L1)</p>
+                <div class="course-stats">
+                  <span>📄 278 documents</span>
+                  <span>👥 489 étudiants</span>
+                </div>
+              </div>
+              <button class="btn-follow-course" onclick="followCourse('droit-civil')">Suivre</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="faculty-section">
+          <h3>🔧 École d'Ingénierie</h3>
+          <div class="courses-list">
+            <div class="course-item">
+              <div class="course-icon">📚</div>
+              <div class="course-info">
+                <h4>Mathématiques Appliquées</h4>
+                <p>Ingénierie (L2)</p>
+                <div class="course-stats">
+                  <span>📄 445 documents</span>
+                  <span>👥 678 étudiants</span>
+                </div>
+              </div>
+              <button class="btn-follow-course" onclick="followCourse('mathematiques-appliquees')">Suivre</button>
+            </div>
+
+            <div class="course-item">
+              <div class="course-icon">📚</div>
+              <div class="course-info">
+                <h4>Programmation Python</h4>
+                <p>Informatique (L2)</p>
+                <div class="course-stats">
+                  <span>📄 389 documents</span>
+                  <span>👥 512 étudiants</span>
+                </div>
+              </div>
+              <button class="btn-follow-course" onclick="followCourse('programmation-python')">Suivre</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="add-course-section">
+          <h3>Ajouter une nouvelle matière</h3>
+          <form class="add-course-form" onsubmit="addNewCourse(event)">
+            <input type="text" id="new-course-name" placeholder="Nom du cours" required />
+            <select id="new-course-faculty" required>
+              <option value="">Sélectionner la faculté</option>
+              <option value="medecine">Médecine</option>
+              <option value="droit">Droit</option>
+              <option value="ingenierie">Ingénierie</option>
+              <option value="economie">Économie</option>
+              <option value="prepa">Prépa</option>
+            </select>
+            <input type="text" id="new-course-code" placeholder="Code du cours (ex: MED101)" />
+            <button type="submit">Ajouter le cours</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Cart Bottom Bar -->
+  <div id="cart-bottom-bar" class="cart-bottom-bar">
+    <div class="cart-bottom-content">
+      <div class="cart-info">
+        <span class="cart-icon-bottom">🛒</span>
+        <span class="cart-count" id="cart-count-bottom">0 article(s)</span>
+        <span class="cart-total-bottom">Total : <strong id="cart-total-bottom">0 TND</strong></span>
+      </div>
+      <div class="cart-bottom-actions">
+        <button class="btn-view-cart" onclick="toggleCartBottom()">Voir le panier</button>
+        <button class="btn-checkout-bottom" onclick="checkout()">Valider</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <div class="footer-brand">
+        <div class="footer-logo-text">
+          <span class="footer-logo-name">EDUEXCHANGE</span>
+          <span class="footer-logo-slogan">Le marché intelligent du savoir étudiant</span>
+        </div>
+      </div>
+      <p>&copy; 2025 EDUEXCHANGE – Le marché intelligent du savoir étudiant</p>
+      <nav class="footer-nav">
+        <a href="index.html">Accueil</a>
+        <a href="rebook-corner.html">ReBook Corner</a>
+        <a href="doclab.html">DocLab</a>
+        <a href="code-data-pool.html">Code & Data Pool</a>
+        <a href="pitchfactory.html">PitchFactory</a>
+        <a href="projectkit-store.html">ProjectKIT Store</a>
+        <a href="matieres.html">Matières</a>
+        <a href="upload.html">Déposer</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="nav-common.js"></script>
+</body>
+</html>
+

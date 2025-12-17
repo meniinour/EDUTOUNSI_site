@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Déposer un document – EDUEXCHANGE</title>
+  <meta name="description" content="Partagez vos documents pour accéder au contenu Premium. Déposez 3 documents ou plus pour obtenir 15 jours d'accès Premium." />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <div class="container">
+        <a href="index.html" class="logo-container">
+          <img src="EduExchange_logo.png" alt="EDUEXCHANGE Logo" class="logo-img" />
+        </a>
+        <ul class="nav-menu">
+          <li><a href="index.html">Accueil</a></li>
+          <li><a href="rebook-corner.html">Livres</a></li>
+          <li><a href="doclab.html">Documents</a></li>
+          <li><a href="code-data-pool.html">Code & Data</a></li>
+          <li><a href="pitchfactory.html">Templates</a></li>
+          <li><a href="projectkit-store.html">Kits</a></li>
+          <li><a href="matieres.html">Matières</a></li>
+          <li><a href="upload.html" class="active">Déposer</a></li>
+        </ul>
+        <div class="nav-actions" id="nav-actions">
+          <div id="user-menu" class="user-menu-container">
+            <a href="index.html#login-modal" class="btn-login">Se connecter</a>
+            <a href="index.html#signup-modal" class="btn-signup">Créer un compte</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="upload-header">
+      <div class="container">
+        <h1>Partagez 3 documents pour accéder au contenu Premium</h1>
+        <p>Vous recevrez 15 jours premium et obtiendrez un nombre illimité de téléchargements/vues.</p>
+      </div>
+    </section>
+
+    <section class="upload-progress">
+      <div class="container">
+        <div class="progress-steps">
+          <div class="step-item active" id="step-1">
+            <div class="step-number">1</div>
+            <span>Uploader</span>
+          </div>
+          <div class="step-item" id="step-2">
+            <div class="step-number">2</div>
+            <span>Détails</span>
+          </div>
+          <div class="step-item" id="step-3">
+            <div class="step-number">3</div>
+            <span>Terminé</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="upload-content">
+      <div class="container">
+        <div class="upload-main">
+          <div class="upload-instructions">
+            <div class="instruction-box">
+              <div class="instruction-number" id="instruction-number">3</div>
+              <div>
+                <p>Upload 3 documents ou plus pour obtenir l'accès gratuit à Premium</p>
+                <p class="upload-progress-text" id="upload-progress-text">0 / 3 documents uploadés</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="upload-area" id="upload-area">
+            <div class="upload-icon">⬆️</div>
+            <p class="upload-text">Glisser & déposer des fichiers</p>
+            <p class="upload-or">Ou</p>
+            <button class="btn-browse" onclick="document.getElementById('file-input').click()">Parcourir mes fichiers</button>
+            <input type="file" id="file-input" multiple accept=".pdf,.doc,.docx" style="display: none;" onchange="handleFileSelect(event)" />
+            <p class="upload-formats">Fichiers supportés : pdf, doc, docx</p>
+          </div>
+
+          <div class="uploaded-files" id="uploaded-files">
+            <p class="no-files-message">Aucun fichier uploadé pour le moment</p>
+          </div>
+          
+          <div class="upload-actions" id="upload-actions" style="display: none;">
+            <button class="btn-continue" onclick="goToStep(2)">Continuer vers les détails</button>
+          </div>
+
+          <div class="upload-alternative">
+            <p>Aucun document à partager ? Pas de souci !</p>
+            <button class="btn-trial" onclick="openModal('trial-modal')">Obtiens un essai gratuit de 30 jours</button>
+          </div>
+
+          <div class="upload-disclaimer">
+            <p>En téléchargeant vos documents sur EDUEXCHANGE, vous attestez que vous possédez les droits d'auteur relatifs aux documents ou que vous avez l'autorisation expresse de leurs propriétaires pour utiliser et partager ces documents.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Trial Modal -->
+  <div id="trial-modal" class="modal">
+    <div class="modal-content">
+      <span class="modal-close" onclick="closeModal('trial-modal')">&times;</span>
+      <h2>Essai gratuit de 30 jours</h2>
+      <p>Créez un compte pour bénéficier d'un essai gratuit de 30 jours avec accès à toutes les ressources Premium.</p>
+      <a href="index.html#signup-modal" class="btn-signup">Créer un compte</a>
+    </div>
+  </div>
+
+  <!-- Cart Bottom Bar -->
+  <div id="cart-bottom-bar" class="cart-bottom-bar">
+    <div class="cart-bottom-content">
+      <div class="cart-info">
+        <span class="cart-icon-bottom">🛒</span>
+        <span class="cart-count" id="cart-count-bottom">0 article(s)</span>
+        <span class="cart-total-bottom">Total : <strong id="cart-total-bottom">0€</strong></span>
+      </div>
+      <div class="cart-bottom-actions">
+        <button class="btn-view-cart" onclick="toggleCartBottom()">Voir le panier</button>
+        <button class="btn-checkout-bottom" onclick="checkout()">Valider</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <div class="footer-brand">
+        <div class="footer-logo-text">
+          <span class="footer-logo-name">EDUEXCHANGE</span>
+          <span class="footer-logo-slogan">Le marché intelligent du savoir étudiant</span>
+        </div>
+      </div>
+      <p>&copy; 2025 EDUEXCHANGE – Le marché intelligent du savoir étudiant</p>
+      <nav class="footer-nav">
+        <a href="index.html">Accueil</a>
+        <a href="rebook-corner.html">ReBook Corner</a>
+        <a href="doclab.html">DocLab</a>
+        <a href="code-data-pool.html">Code & Data Pool</a>
+        <a href="pitchfactory.html">PitchFactory</a>
+        <a href="projectkit-store.html">ProjectKIT Store</a>
+        <a href="matieres.html">Matières</a>
+        <a href="upload.html">Déposer</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="nav-common.js"></script>
+</body>
+</html>
+

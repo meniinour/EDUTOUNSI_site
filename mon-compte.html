@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mon Compte – EDUEXCHANGE</title>
+  <meta name="description" content="Gérez votre compte EDUEXCHANGE : profil, historique, favoris, ressources déposées." />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <div class="container">
+        <a href="index.html" class="logo-container">
+          <img src="EduExchange_logo.png" alt="EDUEXCHANGE Logo" class="logo-img" />
+        </a>
+        <ul class="nav-menu">
+          <li><a href="index.html">Accueil</a></li>
+          <li><a href="rebook-corner.html">Livres</a></li>
+          <li><a href="doclab.html">Documents</a></li>
+          <li><a href="code-data-pool.html">Code & Data</a></li>
+          <li><a href="pitchfactory.html">Templates</a></li>
+          <li><a href="projectkit-store.html">Kits</a></li>
+          <li><a href="matieres.html">Matières</a></li>
+          <li><a href="upload.html">Déposer</a></li>
+        </ul>
+        <div class="nav-actions" id="nav-actions">
+          <div id="user-menu" class="user-menu-container">
+            <a href="index.html#login-modal" class="btn-login">Se connecter</a>
+            <a href="index.html#signup-modal" class="btn-signup">Créer un compte</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="account-header">
+      <div class="container">
+        <h1>👤 Mon Compte</h1>
+        <p>Gérez votre profil, vos ressources et vos préférences</p>
+      </div>
+    </section>
+
+    <section class="account-content">
+      <div class="container">
+        <div class="account-tabs">
+          <button class="tab-btn active" onclick="showTab('profile')">Profil</button>
+          <button class="tab-btn" onclick="showTab('history')">Historique</button>
+          <button class="tab-btn" onclick="showTab('favorites')">Favoris</button>
+          <button class="tab-btn" onclick="showTab('uploads')">Mes dépôts</button>
+        </div>
+
+        <!-- Profile Tab -->
+        <div id="profile-tab" class="tab-content active">
+          <div class="account-card">
+            <h2>Informations personnelles</h2>
+            <form class="account-form">
+              <div class="form-group">
+                <label>Nom complet</label>
+                <input type="text" value="Jean Dupont" />
+              </div>
+              <div class="form-group">
+                <label>Email étudiant</label>
+                <input type="email" value="jean.dupont@etu.univ.fr" />
+              </div>
+              <div class="form-group">
+                <label>Filière</label>
+                <select>
+                  <option>Médecine</option>
+                  <option>Droit</option>
+                  <option>Ingénierie</option>
+                  <option>Économie</option>
+                  <option>Prépa scientifique</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Niveau</label>
+                <select>
+                  <option>L1</option>
+                  <option>L2</option>
+                  <option>L3</option>
+                  <option>Master 1</option>
+                  <option>Master 2</option>
+                </select>
+              </div>
+              <button type="submit" class="btn-save">💾 Enregistrer les modifications</button>
+            </form>
+          </div>
+
+          <div class="account-card">
+            <h2>Statistiques</h2>
+            <div class="stats-grid">
+              <div class="stat-item">
+                <div class="stat-number">12</div>
+                <div class="stat-label">Ressources achetées</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-number">5</div>
+                <div class="stat-label">Ressources déposées</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-number">8</div>
+                <div class="stat-label">Favoris</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-number">4.8</div>
+                <div class="stat-label">Note moyenne</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- History Tab -->
+        <div id="history-tab" class="tab-content">
+          <div class="account-card">
+            <h2>Historique des achats</h2>
+            <div class="history-list">
+              <div class="history-item">
+                <div class="history-icon">📚</div>
+                <div class="history-info">
+                  <h3>Livre annoté prépa MPSI - Mathématiques</h3>
+                  <p>Acheté le 15 janvier 2025</p>
+                </div>
+                <div class="history-price">25€</div>
+              </div>
+              <div class="history-item">
+                <div class="history-icon">📄</div>
+                <div class="history-info">
+                  <h3>Fiches de révision médecine dentaire</h3>
+                  <p>Acheté le 10 janvier 2025</p>
+                </div>
+                <div class="history-price">12€</div>
+              </div>
+              <div class="history-item">
+                <div class="history-icon">🎨</div>
+                <div class="history-info">
+                  <h3>Template PowerPoint soutenance master</h3>
+                  <p>Acheté le 5 janvier 2025</p>
+                </div>
+                <div class="history-price">8€</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Favorites Tab -->
+        <div id="favorites-tab" class="tab-content">
+          <div class="account-card">
+            <h2>Mes favoris</h2>
+            <div class="favorites-list">
+              <div class="favorite-item">
+                <div class="favorite-icon">💻</div>
+                <div class="favorite-info">
+                  <h3>Dataset pour projet machine learning étudiant</h3>
+                  <p>Data Science · Gratuit</p>
+                </div>
+                <button class="btn-remove-favorite">❌ Retirer</button>
+              </div>
+              <div class="favorite-item">
+                <div class="favorite-icon">🛠️</div>
+                <div class="favorite-info">
+                  <h3>Kit démarrage projet Arduino étudiant</h3>
+                  <p>Électronique · 35€</p>
+                </div>
+                <button class="btn-remove-favorite">❌ Retirer</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Uploads Tab -->
+        <div id="uploads-tab" class="tab-content">
+          <div class="account-card">
+            <h2>Mes ressources déposées</h2>
+            <div class="uploads-list">
+              <div class="upload-item">
+                <div class="upload-icon">📄</div>
+                <div class="upload-info">
+                  <h3>Fiches de révision droit constitutionnel</h3>
+                  <p>Déposé le 20 décembre 2024 · 15 téléchargements</p>
+                  <span class="upload-status">✅ Approuvé</span>
+                </div>
+                <div class="upload-actions">
+                  <button class="btn-edit">✏️ Modifier</button>
+                  <button class="btn-delete">🗑️ Supprimer</button>
+                </div>
+              </div>
+              <div class="upload-item">
+                <div class="upload-icon">📚</div>
+                <div class="upload-info">
+                  <h3>Livre annoté économie L2</h3>
+                  <p>Déposé le 15 décembre 2024 · 8 téléchargements</p>
+                  <span class="upload-status">⏳ En attente</span>
+                </div>
+                <div class="upload-actions">
+                  <button class="btn-edit">✏️ Modifier</button>
+                  <button class="btn-delete">🗑️ Supprimer</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2025 EDUEXCHANGE – Le marché intelligent du savoir étudiant</p>
+      <div class="footer-brand">
+        <div class="footer-logo-text">
+          <span class="footer-logo-name">EDUEXCHANGE</span>
+          <span class="footer-logo-slogan">Le marché intelligent du savoir étudiant</span>
+        </div>
+      </div>
+      <nav class="footer-nav">
+        <a href="index.html">Accueil</a>
+        <a href="rebook-corner.html">ReBook Corner</a>
+        <a href="doclab.html">DocLab</a>
+        <a href="code-data-pool.html">Code & Data Pool</a>
+        <a href="pitchfactory.html">PitchFactory</a>
+        <a href="projectkit-store.html">ProjectKIT Store</a>
+        <a href="matieres.html">Matières</a>
+        <a href="upload.html">Déposer</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- Shopping Cart Bottom Bar -->
+  <div id="cart-bottom-bar" class="cart-bottom-bar">
+    <div class="cart-bottom-content">
+      <div class="cart-info">
+        <span class="cart-icon-bottom">🛒</span>
+        <span class="cart-count" id="cart-count-bottom">0 article(s)</span>
+        <span class="cart-total-bottom">Total : <strong id="cart-total-bottom">0 TND</strong></span>
+      </div>
+      <div class="cart-bottom-actions">
+        <button class="btn-view-cart" onclick="toggleCartBottom()">Voir le panier</button>
+        <button class="btn-checkout-bottom" onclick="checkout()">Valider</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cart Sidebar -->
+  <div id="cart-sidebar" class="cart-sidebar">
+    <div class="cart-header">
+      <h2>Mon Panier</h2>
+      <button class="cart-close" onclick="toggleCartBottom()">&times;</button>
+    </div>
+    <div class="cart-items" id="cart-items">
+      <p class="cart-empty">Votre panier est vide</p>
+    </div>
+    <div class="cart-footer">
+      <div class="cart-total">
+        <strong>Total : <span id="cart-total">0 TND</span></strong>
+      </div>
+      <button class="btn-checkout" onclick="checkout()">Valider le panier</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
