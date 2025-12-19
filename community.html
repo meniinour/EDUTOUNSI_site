@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Communauté –  Eduتونسي </title>
+  <meta name="description" content="Rejoignez les communautés universitaires et accédez à tous les documents partagés" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <div class="container">
+        <a href="index.html" class="logo-container">
+          <img src="EDUTOUNSI.png" alt=" Eduتونسي  Logo" class="logo-img" />
+        </a>
+        <ul class="nav-menu">
+          <li><a href="index.html">Accueil</a></li>
+          <li><a href="rebook-corner.html">Livres</a></li>
+          <li><a href="doclab.html">Documents</a></li>
+          <li><a href="code-data-pool.html">Code & Data</a></li>
+          <li><a href="pitchfactory.html">Templates</a></li>
+          <li><a href="upload.html">Déposer</a></li>
+        </ul>
+        <div class="nav-actions" id="nav-actions">
+          <div id="user-menu" class="user-menu-container">
+            <a href="#login-modal" class="btn-login" onclick="openModal('login-modal'); return false;">Se connecter</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+    <!-- Visitor Profile Icon -->
+    <div class="visitor-profile-icon" id="visitor-profile-icon" onclick="openModal('login-modal')">
+      <div class="visitor-icon-small">👤</div>
+      <div class="visitor-stats-mini">
+        <span id="visitor-downloads-mini">⬇️ 0</span>
+        <span id="visitor-uploads-mini">⬆️ 0</span>
+        <span id="visitor-following-mini">⭐ 0</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="community-page-container">
+      <!-- Sidebar -->
+      <aside class="community-sidebar">
+        <div class="sidebar-header">
+          <h2>Communautés</h2>
+          <button class="btn-create-community" onclick="window.location.href='index.html'; openModal('create-community-modal');">+ Créer</button>
+        </div>
+        
+        <div class="sidebar-search">
+          <input type="text" id="community-search" placeholder="Rechercher une communauté..." />
+        </div>
+
+        <div class="sidebar-filters">
+          <h3>Filtres</h3>
+          <select id="filter-country-community" onchange="filterCommunityDocuments()">
+            <option value="">Tous les pays</option>
+            <option value="tunisie">🇹🇳 Tunisie</option>
+            <option value="france">🇫🇷 France</option>
+            <option value="belgique">🇧🇪 Belgique</option>
+            <option value="suisse">🇨🇭 Suisse</option>
+            <option value="canada">🇨🇦 Canada</option>
+            <option value="maroc">🇲🇦 Maroc</option>
+          </select>
+          <select id="filter-matiere-community" onchange="filterCommunityDocuments()">
+            <option value="">Toutes les matières</option>
+            <option value="informatique">Informatique</option>
+            <option value="multimedia">Multimédia</option>
+            <option value="medecine">Médecine</option>
+            <option value="droit">Droit</option>
+            <option value="ingenierie">Ingénierie</option>
+            <option value="economie">Économie</option>
+          </select>
+          <select id="filter-university-community" onchange="filterCommunityDocuments()">
+            <option value="">Toutes les universités</option>
+            <option value="isims">ISIMS</option>
+            <option value="sorbonne">Sorbonne</option>
+            <option value="epfl">EPFL</option>
+            <option value="umontreal">U. de Montréal</option>
+          </select>
+        </div>
+
+        <div class="community-list" id="community-list">
+          <div class="community-item active" onclick="loadCommunity('isims')">
+            <div class="community-icon">💻</div>
+            <div class="community-info">
+              <h4>ISIMS - Sfax</h4>
+              <p>4,876 documents</p>
+            </div>
+          </div>
+          <div class="community-item" onclick="loadCommunity('medecine')">
+            <div class="community-icon">⚕️</div>
+            <div class="community-info">
+              <h4>Médecine</h4>
+              <p>2,345 documents</p>
+            </div>
+          </div>
+          <div class="community-item" onclick="loadCommunity('droit')">
+            <div class="community-icon">⚖️</div>
+            <div class="community-info">
+              <h4>Droit</h4>
+              <p>1,890 documents</p>
+            </div>
+          </div>
+          <div class="community-item" onclick="loadCommunity('ingenierie')">
+            <div class="community-icon">🔧</div>
+            <div class="community-info">
+              <h4>Ingénierie</h4>
+              <p>3,567 documents</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <div class="community-main">
+        <div class="community-header">
+          <div>
+            <h1 id="current-community-name">ISIMS - Institut Supérieur d'Informatique et Multimédia de Sfax</h1>
+            <p id="current-community-info">Sfax, Tunisie · 4,876 documents · 3,234 membres</p>
+          </div>
+          <button class="btn-join-community" id="btn-join-community" onclick="toggleJoinCommunity()">Rejoindre</button>
+        </div>
+
+        <div class="community-documents-section">
+          <div class="documents-header">
+            <h2>Documents partagés</h2>
+            <div class="document-sort">
+              <select id="sort-documents" onchange="sortDocuments()">
+                <option value="recent">Plus récents</option>
+                <option value="popular">Plus populaires</option>
+                <option value="name">Nom (A-Z)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="documents-list" id="documents-list">
+            <!-- Documents will be loaded here -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Shopping Cart Bottom Bar -->
+  <div id="cart-bottom-bar" class="cart-bottom-bar" onclick="toggleCartBottom()">
+    <span class="cart-icon-bottom">🛒</span>
+    <span class="cart-badge-bottom" id="cart-badge-bottom">0</span>
+  </div>
+
+  <!-- Cart Sidebar -->
+  <div id="cart-sidebar" class="cart-sidebar">
+    <div class="cart-header">
+      <h2>Mon Panier</h2>
+      <button class="cart-close" onclick="toggleCartBottom()">&times;</button>
+    </div>
+    <div class="cart-items" id="cart-items">
+      <p class="cart-empty">Votre panier est vide</p>
+    </div>
+    <div class="cart-footer">
+      <div class="cart-total">
+        <strong>Total : <span id="cart-total">0 TND</span></strong>
+      </div>
+      <button class="btn-checkout" onclick="checkout()">Valider le panier</button>
+    </div>
+  </div>
+
+  <!-- Login Modal -->
+  <div id="login-modal" class="modal">
+    <div class="modal-content login-modal-content">
+      <span class="modal-close" onclick="closeModal('login-modal')">&times;</span>
+      <div class="login-header">
+        <h2>Bienvenue sur  Eduتونسي </h2>
+        <p class="login-subtitle">Connecte-toi pour accéder aux notes de révision</p>
+      </div>
+      
+      <!-- Visitor Profile -->
+      <div class="visitor-profile" id="visitor-profile">
+        <div class="visitor-icon-header">
+          <div class="visitor-icon">👤</div>
+          <h3 class="visitor-title">Profil Visiteur</h3>
+        </div>
+        <div class="visitor-stats">
+          <div class="visitor-stat-item">
+            <span class="visitor-stat-number" id="visitor-downloads">0</span>
+            <span class="visitor-stat-label">Téléchargements</span>
+          </div>
+          <div class="visitor-stat-item">
+            <span class="visitor-stat-number" id="visitor-uploads">0</span>
+            <span class="visitor-stat-label">Uploads</span>
+          </div>
+          <div class="visitor-stat-item">
+            <span class="visitor-stat-number" id="visitor-following">0</span>
+            <span class="visitor-stat-label">Suivre</span>
+          </div>
+        </div>
+        <p class="visitor-message">Connecte-toi pour sauvegarder tes statistiques et accéder à plus de fonctionnalités</p>
+      </div>
+
+      <div class="login-divider">
+        <span>ou continuer via e-mail</span>
+      </div>
+
+      <form onsubmit="handleLogin(event)" id="login-form">
+        <input type="email" id="login-email" placeholder="Email étudiant" required />
+        <span class="error-message" id="login-email-error"></span>
+        <input type="password" id="login-password" placeholder="Mot de passe" required />
+        <span class="error-message" id="login-password-error"></span>
+        <button type="submit" class="btn-login-submit">Se connecter</button>
+      </form>
+      
+      <p class="login-footer">
+        Nouveau sur  ? <a href="#" onclick="closeModal('login-modal'); openModal('signup-modal'); return false;">Créer un compte</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- Signup Modal -->
+  <div id="signup-modal" class="modal">
+    <div class="modal-content login-modal-content">
+      <span class="modal-close" onclick="closeModal('signup-modal')">&times;</span>
+      <div class="login-header">
+        <h2>Bienvenue sur  Eduتونسي </h2>
+        <p class="login-subtitle">Crée ton compte pour accéder à toutes les fonctionnalités</p>
+      </div>
+      <form onsubmit="handleSignup(event)" id="signup-form">
+        <input type="text" id="signup-name" placeholder="Nom complet" required />
+        <input type="email" id="signup-email" placeholder="Email étudiant" required />
+        <span class="error-message" id="signup-email-error"></span>
+        <input type="password" id="signup-password" placeholder="Mot de passe (min. 8 caractères)" required />
+        <span class="error-message" id="signup-password-error"></span>
+        <select id="signup-faculty" required>
+          <option value="">Sélectionner votre faculté</option>
+          <option value="medecine">Médecine</option>
+          <option value="droit">Droit</option>
+          <option value="ingenierie">Ingénierie</option>
+          <option value="economie">Économie</option>
+          <option value="prepa">Prépa</option>
+        </select>
+        <button type="submit" class="btn-login-submit">Créer mon compte</button>
+      </form>
+      <p class="login-footer">
+        Déjà un compte ? <a href="#" onclick="closeModal('signup-modal'); openModal('login-modal'); return false;">Se connecter</a>
+      </p>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <div class="footer-brand">
+        
+      </div>
+      <p>&copy; 2025  Eduتونسي  – Le marché intelligent du savoir étudiant</p>
+      <nav class="footer-nav">
+        <a href="index.html">Accueil</a>
+        <a href="rebook-corner.html">ReBook Corner</a>
+        <a href="doclab.html">DocLab</a>
+        <a href="code-data-pool.html">Code & Data Pool</a>
+        <a href="pitchfactory.html">PitchFactory</a>
+        <a href="upload.html">Déposer</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="nav-common.js"></script>
+  <script>
+    // Community page specific functions
+    let currentCommunityId = 'isims';
+    let allDocuments = [];
+
+    document.addEventListener('DOMContentLoaded', function() {
+      loadCommunity('isims');
+      updateCartBadge();
+      updateCartDisplay();
+      checkLoginStatus();
+    });
+
+    function loadCommunity(communityId) {
+      currentCommunityId = communityId;
+      
+      // Update active community
+      document.querySelectorAll('.community-item').forEach(item => {
+        item.classList.remove('active');
+      });
+      event?.target?.closest('.community-item')?.classList.add('active');
+
+      // Load community data
+      const communityData = {
+        'isims': {
+          name: 'ISIMS - Institut Supérieur d\'Informatique et Multimédia de Sfax',
+          info: 'Sfax, Tunisie · 4,876 documents · 3,234 membres',
+          documents: [
+            { id: 1, title: 'Cours Développement Web - HTML/CSS/JS', author: 'Ahmed Ben Salah', date: '2024-01-15', downloads: 1234, type: 'PDF', matiere: 'informatique', country: 'tunisie', university: 'isims', anonymous: false },
+            { id: 2, title: 'TP Multimédia et Design - Photoshop', author: 'Anonyme', date: '2024-01-12', downloads: 987, type: 'PDF', matiere: 'multimedia', country: 'tunisie', university: 'isims', anonymous: true },
+            { id: 3, title: 'Projet POO Java - Application complète', author: 'Fatma Trabelsi', date: '2024-01-10', downloads: 1456, type: 'ZIP', matiere: 'informatique', country: 'tunisie', university: 'isims', anonymous: false },
+            { id: 4, title: 'Base de données - SQL Server', author: 'Anonyme', date: '2024-01-08', downloads: 1123, type: 'PDF', matiere: 'informatique', country: 'tunisie', university: 'isims', anonymous: true },
+            { id: 5, title: 'Animation 3D - Blender Tutorial', author: 'Sara Ben Ammar', date: '2024-01-05', downloads: 756, type: 'PDF', matiere: 'multimedia', country: 'tunisie', university: 'isims', anonymous: false },
+            { id: 6, title: 'Projet Web Fullstack - Node.js + React', author: 'Anonyme', date: '2024-01-03', downloads: 1890, type: 'ZIP', matiere: 'informatique', country: 'tunisie', university: 'isims', anonymous: true }
+          ]
+        },
+        'medecine': {
+          name: 'Communauté Médecine',
+          info: 'France · 2,345 documents · 1,890 membres',
+          documents: [
+            { id: 7, title: 'Cours d\'anatomie - Chapitre 1', author: 'Dr. Ahmed', date: '2024-01-15', downloads: 234, type: 'PDF', matiere: 'medecine', country: 'france', university: 'sorbonne', anonymous: false },
+            { id: 8, title: 'Fiches de révision PACES', author: 'Anonyme', date: '2024-01-10', downloads: 567, type: 'PDF', matiere: 'medecine', country: 'france', university: 'sorbonne', anonymous: true }
+          ]
+        },
+        'droit': {
+          name: 'Communauté Droit',
+          info: 'France · 1,890 documents · 1,234 membres',
+          documents: [
+            { id: 9, title: 'Cours de droit constitutionnel', author: 'Prof. Ben Ali', date: '2024-01-14', downloads: 312, type: 'PDF', matiere: 'droit', country: 'france', university: 'sorbonne', anonymous: false },
+            { id: 10, title: 'Fiches de révision droit civil', author: 'Anonyme', date: '2024-01-08', downloads: 445, type: 'PDF', matiere: 'droit', country: 'france', university: 'sorbonne', anonymous: true }
+          ]
+        },
+        'ingenierie': {
+          name: 'Communauté Ingénierie',
+          info: 'Suisse · 3,567 documents · 2,456 membres',
+          documents: [
+            { id: 11, title: 'Projet Arduino complet', author: 'Ahmed T.', date: '2024-01-16', downloads: 678, type: 'ZIP', matiere: 'ingenierie', country: 'suisse', university: 'epfl', anonymous: false },
+            { id: 12, title: 'Cours de mécanique des fluides', author: 'Anonyme', date: '2024-01-11', downloads: 523, type: 'PDF', matiere: 'ingenierie', country: 'suisse', university: 'epfl', anonymous: true }
+          ]
+        }
+      };
+
+      const community = communityData[communityId] || communityData['isims'];
+      allDocuments = community.documents;
+
+      document.getElementById('current-community-name').textContent = community.name;
+      document.getElementById('current-community-info').textContent = community.info;
+
+      // Check if user joined
+      const joinedCommunities = JSON.parse(localStorage.getItem('joinedCommunities')) || [];
+      const isJoined = joinedCommunities.includes(communityId);
+      const btnJoin = document.getElementById('btn-join-community');
+      if (isJoined) {
+        btnJoin.textContent = 'Rejoint ✓';
+        btnJoin.classList.add('joined');
+        btnJoin.disabled = true;
+      } else {
+        btnJoin.textContent = 'Rejoindre';
+        btnJoin.classList.remove('joined');
+        btnJoin.disabled = false;
+      }
+
+      displayDocuments(allDocuments);
+    }
+
+    function displayDocuments(documents) {
+      const list = document.getElementById('documents-list');
+      if (documents.length === 0) {
+        list.innerHTML = '<p style="text-align: center; padding: 40px; color: var(--text-gray);">Aucun document disponible.</p>';
+        return;
+      }
+
+      list.innerHTML = documents.map(doc => `
+        <div class="document-card">
+          <div class="document-icon">📄</div>
+          <div class="document-card-info">
+            <h3>${doc.title}</h3>
+            <p>
+              <span>Par ${doc.anonymous ? '<em>Anonyme</em>' : doc.author}</span>
+              <span> · </span>
+              <span>${new Date(doc.date).toLocaleDateString('fr-FR')}</span>
+              <span> · </span>
+              <span>${doc.downloads} téléchargements</span>
+              <span> · </span>
+              <span>${doc.type}</span>
+            </p>
+            <div class="document-tags">
+              <span class="doc-tag">${getCountryFlag(doc.country)} ${doc.country}</span>
+              <span class="doc-tag">${doc.matiere}</span>
+              <span class="doc-tag">${doc.university}</span>
+            </div>
+          </div>
+          <button class="btn-download-doc" onclick="downloadDocument('${doc.title}')">Télécharger</button>
+        </div>
+      `).join('');
+    }
+
+    function getCountryFlag(country) {
+      const flags = {
+        'tunisie': '🇹🇳',
+        'france': '🇫🇷',
+        'belgique': '🇧🇪',
+        'suisse': '🇨🇭',
+        'canada': '🇨🇦',
+        'maroc': '🇲🇦'
+      };
+      return flags[country] || '🌍';
+    }
+
+    function filterCommunityDocuments() {
+      const country = document.getElementById('filter-country-community')?.value || '';
+      const matiere = document.getElementById('filter-matiere-community')?.value || '';
+      const university = document.getElementById('filter-university-community')?.value || '';
+
+      let filtered = allDocuments;
+
+      if (country) {
+        filtered = filtered.filter(doc => doc.country === country);
+      }
+      if (matiere) {
+        filtered = filtered.filter(doc => doc.matiere === matiere);
+      }
+      if (university) {
+        filtered = filtered.filter(doc => doc.university === university);
+      }
+
+      displayDocuments(filtered);
+    }
+
+    function sortDocuments() {
+      const sortBy = document.getElementById('sort-documents')?.value || 'recent';
+      let sorted = [...allDocuments];
+
+      if (sortBy === 'recent') {
+        sorted.sort((a, b) => new Date(b.date) - new Date(a.date));
+      } else if (sortBy === 'popular') {
+        sorted.sort((a, b) => b.downloads - a.downloads);
+      } else if (sortBy === 'name') {
+        sorted.sort((a, b) => a.title.localeCompare(b.title));
+      }
+
+      displayDocuments(sorted);
+    }
+
+    function toggleJoinCommunity() {
+      const joinedCommunities = JSON.parse(localStorage.getItem('joinedCommunities')) || [];
+      const btnJoin = document.getElementById('btn-join-community');
+
+      if (joinedCommunities.includes(currentCommunityId)) {
+        joinedCommunities.splice(joinedCommunities.indexOf(currentCommunityId), 1);
+        btnJoin.textContent = 'Rejoindre';
+        btnJoin.classList.remove('joined');
+        btnJoin.disabled = false;
+        showNotification('Vous avez quitté la communauté');
+      } else {
+        joinedCommunities.push(currentCommunityId);
+        btnJoin.textContent = 'Rejoint ✓';
+        btnJoin.classList.add('joined');
+        btnJoin.disabled = true;
+        showNotification('Communauté rejointe avec succès !');
+      }
+
+      localStorage.setItem('joinedCommunities', JSON.stringify(joinedCommunities));
+    }
+
+    function downloadDocument(title) {
+      showNotification(`Téléchargement de "${title}" en cours...`);
+    }
+  </script>
+
+  <!-- Login Modal -->
+  <div id="login-modal" class="modal">
+    <div class="modal-content login-modal-content">
+      <span class="modal-close" onclick="closeModal('login-modal')">&times;</span>
+      <div class="login-header">
+        <h2>Bienvenue sur  Eduتونسي </h2>
+        <p class="login-subtitle">Connecte-toi pour accéder aux notes de révision</p>
+      </div>
+      
+      <!-- Visitor Profile -->
+      <div class="visitor-profile" id="visitor-profile">
+        <div class="visitor-icon-header">
+          <div class="visitor-icon">👤</div>
+          <h3 class="visitor-title">Profil Visiteur</h3>
+        </div>
+        <div class="visitor-stats">
+          <div class="visitor-stat-item">
+            <span class="visitor-stat-number" id="visitor-downloads">0</span>
+            <span class="visitor-stat-label">Téléchargements</span>
+          </div>
+          <div class="visitor-stat-item">
+            <span class="visitor-stat-number" id="visitor-uploads">0</span>
+            <span class="visitor-stat-label">Uploads</span>
+          </div>
+          <div class="visitor-stat-item">
+            <span class="visitor-stat-number" id="visitor-following">0</span>
+            <span class="visitor-stat-label">Suivre</span>
+          </div>
+        </div>
+        <p class="visitor-message">Connecte-toi pour sauvegarder tes statistiques et accéder à plus de fonctionnalités</p>
+      </div>
+
+      <div class="login-divider">
+        <span>ou continuer via e-mail</span>
+      </div>
+
+      <form onsubmit="handleLogin(event)" id="login-form">
+        <input type="email" id="login-email" placeholder="Email étudiant" required />
+        <span class="error-message" id="login-email-error"></span>
+        <input type="password" id="login-password" placeholder="Mot de passe" required />
+        <span class="error-message" id="login-password-error"></span>
+        <button type="submit" class="btn-login-submit">Se connecter</button>
+      </form>
+      
+      <p class="login-footer">
+        Nouveau sur  Eduتونسي  ? <a href="#" onclick="closeModal('login-modal'); openModal('signup-modal'); return false;">Créer un compte</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- Signup Modal -->
+  <div id="signup-modal" class="modal">
+    <div class="modal-content login-modal-content">
+      <span class="modal-close" onclick="closeModal('signup-modal')">&times;</span>
+      <div class="login-header">
+        <h2>Bienvenue sur  Eduتونسي </h2>
+        <p class="login-subtitle">Crée ton compte pour accéder à toutes les fonctionnalités</p>
+      </div>
+      <form onsubmit="handleSignup(event)" id="signup-form">
+        <input type="text" id="signup-name" placeholder="Nom complet" required />
+        <input type="email" id="signup-email" placeholder="Email étudiant" required />
+        <span class="error-message" id="signup-email-error"></span>
+        <input type="password" id="signup-password" placeholder="Mot de passe (min. 8 caractères)" required />
+        <span class="error-message" id="signup-password-error"></span>
+        <select id="signup-faculty" required>
+          <option value="">Sélectionner votre faculté</option>
+          <option value="medecine">Médecine</option>
+          <option value="droit">Droit</option>
+          <option value="ingenierie">Ingénierie</option>
+          <option value="economie">Économie</option>
+          <option value="prepa">Prépa</option>
+        </select>
+        <button type="submit" class="btn-login-submit">Créer mon compte</button>
+      </form>
+      <p class="login-footer">
+        Déjà un compte ? <a href="#" onclick="closeModal('signup-modal'); openModal('login-modal'); return false;">Se connecter</a>
+      </p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script src="nav-common.js"></script>
+</body>
+</html>
+
