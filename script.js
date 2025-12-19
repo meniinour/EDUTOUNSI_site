@@ -23,7 +23,126 @@ document.addEventListener('DOMContentLoaded', function() {
   initializeSearch();
   initializeValidation();
   updateActiveNav();
+  loadDocuments();
+  updateVisitorStats();
+  loadCommunityOnPageLoad();
+  updateVisitorProfileIcon();
+  
+  // Initialize account page if on mon-compte.html
+  if (window.location.pathname.includes('mon-compte.html')) {
+    loadAccountData();
+  }
 });
+
+// Load account data for mon-compte page
+function loadAccountData() {
+  const currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+  
+  if (currentUser) {
+    // Update profile form with user data
+    const nameInput = document.querySelector('#profile-tab input[type="text"]');
+    const emailInput = document.querySelector('#profile-tab input[type="email"]');
+    
+    if (nameInput) nameInput.value = currentUser.name || 'Utilisateur';
+    if (emailInput) emailInput.value = currentUser.email || '';
+    
+    // Update stats from localStorage
+    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+    const purchases = JSON.parse(localStorage.getItem('purchases')) || [];
+    const favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+    const uploads = JSON.parse(localStorage.getItem('uploads')) || [];
+    
+    // Update stat numbers
+    const statNumbers = document.querySelectorAll('.stat-number');
+    if (statNumbers.length >= 4) {
+      statNumbers[0].textContent = purchases.length || 0;
+      statNumbers[1].textContent = uploads.length || 0;
+      statNumbers[2].textContent = favorites.length || 0;
+      statNumbers[3].textContent = '4.8';
+    }
+    
+    // Load history
+    loadHistory(purchases);
+    loadFavorites(favorites);
+    loadUploads(uploads);
+  } else {
+    // User not logged in - show message but allow access
+    showNotification('Vous n\'êtes pas connecté. Vous pouvez toujours consulter cette page.', 'info');
+  }
+}
+
+function loadHistory(purchases) {
+  const historyList = document.querySelector('#history-tab .history-list');
+  if (historyList && purchases.length > 0) {
+    historyList.innerHTML = purchases.map(purchase => `
+      <div class="history-item">
+        <div class="history-icon">📚</div>
+        <div class="history-info">
+          <h3>${purchase.title}</h3>
+          <p>Acheté le ${new Date(purchase.date).toLocaleDateString('fr-FR')}</p>
+        </div>
+        <div class="history-price">${formatPrice(purchase.price)}</div>
+      </div>
+    `).join('');
+  }
+}
+
+function loadFavorites(favorites) {
+  const favoritesList = document.querySelector('#favorites-tab .favorites-list');
+  if (favoritesList && favorites.length > 0) {
+    favoritesList.innerHTML = favorites.map(fav => `
+      <div class="favorite-item">
+        <div class="favorite-icon">⭐</div>
+        <div class="favorite-info">
+          <h3>${fav.title}</h3>
+          <p>${fav.category}</p>
+        </div>
+        <button class="btn-remove-favorite" onclick="removeFavorite(${fav.id})">Retirer</button>
+      </div>
+    `).join('');
+  }
+}
+
+function loadUploads(uploads) {
+  const uploadsList = document.querySelector('#uploads-tab .uploads-list');
+  if (uploadsList && uploads.length > 0) {
+    uploadsList.innerHTML = uploads.map(upload => `
+      <div class="upload-item">
+        <div class="upload-icon">📄</div>
+        <div class="upload-info">
+          <h3>${upload.name}</h3>
+          <p>Déposé le ${new Date(upload.date).toLocaleDateString('fr-FR')}</p>
+        </div>
+        <div class="upload-actions">
+          <button class="btn-edit" onclick="editUpload(${upload.id})">✏️ Modifier</button>
+          <button class="btn-delete" onclick="deleteUpload(${upload.id})">🗑️ Supprimer</button>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+function removeFavorite(id) {
+  let favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+  favorites = favorites.filter(fav => fav.id !== id);
+  localStorage.setItem('favorites', JSON.stringify(favorites));
+  loadFavorites(favorites);
+  showNotification('Favori retiré');
+}
+
+function editUpload(id) {
+  showNotification('Fonctionnalité de modification à venir');
+}
+
+function deleteUpload(id) {
+  if (confirm('Êtes-vous sûr de vouloir supprimer ce document ?')) {
+    let uploads = JSON.parse(localStorage.getItem('uploads')) || [];
+    uploads = uploads.filter(upload => upload.id !== id);
+    localStorage.setItem('uploads', JSON.stringify(uploads));
+    loadUploads(uploads);
+    showNotification('Document supprimé');
+  }
+}
 
 // Update active navigation based on current page
 function updateActiveNav() {
@@ -43,9 +162,8 @@ function checkLoginStatus() {
   isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
   currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
   
-  if (isLoggedIn && currentUser) {
-    updateNavForLoggedIn();
-  }
+  // Always update navigation (for both logged in and logged out states)
+  updateNavForLoggedIn();
 }
 
 // Validation functions
@@ -112,34 +230,33 @@ function initializeValidation() {
   }
 }
 
-// Purchase handler - checks if user is logged in
+// Purchase handler - checks if user is logged in only for free downloads and exchanges
 function handlePurchase(id, title, price) {
-  // Check if user is logged in
-  if (!isLoggedIn || !currentUser) {
-    showNotification('Veuillez vous connecter pour acheter cette ressource', 'warning');
-    openModal('login-modal');
-    return false;
-  }
-
-  // If free resource, download directly
+  // If free resource, login required for download
   if (price === 0) {
+    if (!isLoggedIn || !currentUser) {
+      showNotification('Veuillez vous connecter pour télécharger cette ressource gratuite', 'warning');
+      openModal('login-modal');
+      return false;
+    }
+    
+    // Track download for visitor stats
+    const downloads = JSON.parse(localStorage.getItem('visitorDownloads')) || [];
+    downloads.push({ id, title, date: new Date().toISOString() });
+    localStorage.setItem('visitorDownloads', JSON.stringify(downloads));
+    updateVisitorStats();
+    
     showNotification(`Téléchargement de "${title}" démarré !`);
     return true;
   }
 
-  // Add to cart for paid resources
+  // For paid resources, can add to cart without login (login required only at checkout)
   addToCart(id, title, price);
   return true;
 }
 
-// Cart functions
+// Cart functions - visitors can add to cart, login required only at checkout
 function addToCart(id, title, price) {
-  if (!isLoggedIn) {
-    showNotification('Veuillez vous connecter pour ajouter des articles au panier.', 'warning');
-    openModal('login-modal');
-    return;
-  }
-
   const existingItem = cart.find(item => item.id === id);
   
   if (existingItem) {
@@ -195,20 +312,24 @@ function updateCartBadge() {
 
 function updateCartBottomBar() {
   const cartBottomBar = document.getElementById('cart-bottom-bar');
-  const cartCountBottom = document.getElementById('cart-count-bottom');
-  const cartTotalBottom = document.getElementById('cart-total-bottom');
+  const cartBadgeBottom = document.getElementById('cart-badge-bottom');
   
   if (!cartBottomBar) return;
   
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
   
   if (totalItems > 0) {
     cartBottomBar.classList.add('active');
-    if (cartCountBottom) cartCountBottom.textContent = totalItems + ' article(s)';
-    if (cartTotalBottom) cartTotalBottom.textContent = formatPrice(total);
+    if (cartBadgeBottom) {
+      cartBadgeBottom.textContent = totalItems;
+      cartBadgeBottom.style.display = 'flex';
+    }
   } else {
     cartBottomBar.classList.remove('active');
+    if (cartBadgeBottom) {
+      cartBadgeBottom.textContent = '';
+      cartBadgeBottom.style.display = 'none';
+    }
   }
 }
 
@@ -282,6 +403,17 @@ function toggleUserMenu() {
   if (dropdown) {
     dropdown.classList.toggle('active');
   }
+  
+  // Close dropdown when clicking outside
+  document.addEventListener('click', function closeDropdown(event) {
+    const userMenu = document.querySelector('.user-menu-container');
+    const dropdown = document.getElementById('user-dropdown');
+    
+    if (userMenu && dropdown && !userMenu.contains(event.target)) {
+      dropdown.classList.remove('active');
+      document.removeEventListener('click', closeDropdown);
+    }
+  });
 }
 
 // Close dropdowns when clicking outside
@@ -293,6 +425,13 @@ document.addEventListener('click', function(event) {
     dropdown.classList.remove('active');
   }
 });
+
+function closeUserMenu() {
+  const dropdown = document.getElementById('user-dropdown');
+  if (dropdown) {
+    dropdown.classList.remove('active');
+  }
+}
 
 // Search functionality
 const resources = [
@@ -363,7 +502,7 @@ function performSearch() {
     resultsDiv.innerHTML = filtered.map(resource => 
       `<div class="search-result-item" onclick="selectResource(${resource.id})">
         <strong>${resource.title}</strong><br>
-        <small>${resource.category} - ${resource.price === 0 ? 'Gratuit' : resource.price + '€'}</small>
+        <small>${resource.category} - ${formatPrice(resource.price)}</small>
       </div>`
     ).join('');
   }
@@ -446,7 +585,7 @@ function handleLogin(event) {
   localStorage.setItem('isLoggedIn', 'true');
   localStorage.setItem('currentUser', JSON.stringify(currentUser));
   
-  showNotification('Connexion réussie ! Bienvenue sur EDUEXCHANGE');
+  showNotification('Connexion réussie ! Bienvenue sur  Eduتونسي ');
   closeModal('login-modal');
   updateNavForLoggedIn();
 }
@@ -457,7 +596,7 @@ function handleSignup(event) {
   const name = event.target.querySelector('#signup-name').value;
   const email = event.target.querySelector('#signup-email').value;
   const password = event.target.querySelector('#signup-password').value;
-  const field = event.target.querySelector('#signup-field').value;
+  const faculty = event.target.querySelector('#signup-faculty')?.value || event.target.querySelector('#signup-field')?.value || '';
   
   // Validate email
   if (!validateEmail(email)) {
@@ -479,7 +618,8 @@ function handleSignup(event) {
   currentUser = {
     name: name,
     email: email,
-    field: field,
+    field: faculty,
+    faculty: faculty,
     initials: name.substring(0, 2).toUpperCase()
   };
   
@@ -493,53 +633,59 @@ function handleSignup(event) {
 
 function updateNavForLoggedIn() {
   const navActions = document.getElementById('nav-actions');
-  if (navActions && currentUser) {
+  if (!navActions) return;
+  
+  if (isLoggedIn && currentUser) {
+    const initials = currentUser.name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+    currentUser.initials = initials;
+    
     const userMenu = `
-      <div class="cart-icon-container" onclick="toggleCart()">
-        <span class="cart-icon">🛒</span>
-        <span class="cart-badge" id="cart-badge">0</span>
-      </div>
       <div class="user-menu-container">
         <div class="user-avatar" onclick="toggleUserMenu()">
           <span>${currentUser.initials}</span>
         </div>
         <div class="user-dropdown" id="user-dropdown">
-          <a href="mon-compte.html">👤 Mon compte</a>
-          <a href="#" onclick="handleLogout(); return false;">🚪 Déconnexion</a>
+          <a href="mon-compte.html" onclick="closeUserMenu()">👤 Mon compte</a>
+          <a href="#" onclick="handleLogout(); closeUserMenu(); return false;">🚪 Déconnexion</a>
         </div>
       </div>
     `;
     navActions.innerHTML = userMenu;
     updateCartBadge();
+  } else {
+    // Not logged in - show login/signup buttons
+    navActions.innerHTML = `
+      <div id="user-menu" class="user-menu-container">
+        <a href="#login-modal" class="btn-login" onclick="openModal('login-modal'); return false;">Se connecter</a>
+        <a href="#signup-modal" class="btn-signup" onclick="openModal('signup-modal'); return false;">Créer un compte</a>
+      </div>
+    `;
+    updateCartBadge();
   }
 }
 
 function handleLogout() {
+  // Connexion non obligatoire, mais déconnexion fonctionnelle
   if (confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) {
     isLoggedIn = false;
     currentUser = null;
     localStorage.removeItem('isLoggedIn');
     localStorage.removeItem('currentUser');
     
-    const navActions = document.getElementById('nav-actions');
-    if (navActions) {
-      navActions.innerHTML = `
-        <div class="cart-icon-container" onclick="toggleCart()">
-          <span class="cart-icon">🛒</span>
-          <span class="cart-badge" id="cart-badge">0</span>
-        </div>
-        <div id="user-menu" class="user-menu-container">
-          <a href="#login-modal" class="btn-login" onclick="openModal('login-modal'); return false;">Se connecter</a>
-          <a href="#signup-modal" class="btn-signup" onclick="openModal('signup-modal'); return false;">Créer un compte</a>
-        </div>
-      `;
-    }
+    // Close user menu
+    closeUserMenu();
+    
+    // Update navigation
+    updateNavForLoggedIn();
     
     showNotification('Déconnexion réussie');
+    updateCartBadge();
     
     // Redirect to home if on account page
     if (window.location.pathname.includes('mon-compte.html')) {
-      window.location.href = 'index.html';
+      setTimeout(() => {
+        window.location.href = 'index.html';
+      }, 1000);
     }
   }
 }
@@ -566,7 +712,7 @@ function handleDownload() {
   if (resource.price === 0) {
     showNotification(`Téléchargement de "${resource.title}" démarré !`);
   } else {
-    showNotification(`Ressource payante : "${resource.title}" (${resource.price}€). Veuillez vous connecter pour l'acheter.`, 'warning');
+    showNotification(`Ressource payante : "${resource.title}" (${formatPrice(resource.price)}). Veuillez vous connecter pour l'acheter.`, 'warning');
     openModal('login-modal');
   }
 }
@@ -643,17 +789,20 @@ function showTab(tabName) {
   // Activate button
   if (event && event.target) {
     event.target.classList.add('active');
+  } else {
+    // Find button by text content
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      if (btn.textContent.toLowerCase().includes(tabName.toLowerCase()) || 
+          btn.getAttribute('onclick')?.includes(tabName)) {
+        btn.classList.add('active');
+      }
+    });
   }
 }
 
 // Matières and Courses functions
 function followCourse(courseId) {
-  if (!isLoggedIn) {
-    showNotification('Veuillez vous connecter pour suivre un cours', 'warning');
-    openModal('login-modal');
-    return;
-  }
-  
+  // Visitors can follow courses without login
   let followedCourses = JSON.parse(localStorage.getItem('followedCourses')) || [];
   if (!followedCourses.includes(courseId)) {
     followedCourses.push(courseId);
@@ -665,11 +814,7 @@ function followCourse(courseId) {
 }
 
 function followUniversity(universityId) {
-  if (!isLoggedIn) {
-    showNotification('Veuillez vous connecter pour rejoindre une communauté', 'warning');
-    openModal('login-modal');
-    return;
-  }
+  // Visitors can follow universities without login
   
   let followedUniversities = JSON.parse(localStorage.getItem('followedUniversities')) || [];
   if (!followedUniversities.includes(universityId)) {
@@ -682,12 +827,7 @@ function followUniversity(universityId) {
 }
 
 function joinUniversity(universityId) {
-  if (!isLoggedIn) {
-    showNotification('Veuillez vous connecter pour rejoindre une université', 'warning');
-    openModal('login-modal');
-    return;
-  }
-  
+  // Connexion non obligatoire - peut rejoindre sans être connecté
   let joinedUniversities = JSON.parse(localStorage.getItem('joinedUniversities')) || [];
   if (!joinedUniversities.includes(universityId)) {
     joinedUniversities.push(universityId);
@@ -699,10 +839,61 @@ function joinUniversity(universityId) {
     button.classList.add('joined');
     button.disabled = true;
     
-    showNotification('Université rejointe avec succès ! Vous recevrez des notifications pour cette université.');
+    showNotification('Université rejointe avec succès ! Vous pouvez maintenant voir tous les documents.');
+    
+    // Show university documents
+    if (universityId === 'isims') {
+      viewUniversityDocuments('isims');
+    }
   } else {
-    showNotification('Vous êtes déjà membre de cette université');
+    // If already joined, show documents
+    if (universityId === 'isims') {
+      viewUniversityDocuments('isims');
+    } else {
+      showNotification('Vous êtes déjà membre de cette université');
+    }
   }
+}
+
+function viewUniversityDocuments(universityId) {
+  const modal = document.getElementById('community-modal');
+  const nameEl = document.getElementById('community-name');
+  
+  if (!modal || !nameEl) return;
+  
+  nameEl.textContent = 'Documents de l\'Institut Supérieur d\'Informatique et Multimédia de Sfax';
+  
+  // Documents for ISIMS
+  const documents = [
+    { title: 'Cours Développement Web - HTML/CSS/JS', author: 'Prof. Ahmed Ben Salah', date: '2024-01-15', downloads: 1234, type: 'PDF' },
+    { title: 'TP Multimédia et Design - Photoshop', author: 'Dr. Fatma Trabelsi', date: '2024-01-12', downloads: 987, type: 'PDF' },
+    { title: 'Projet POO Java - Application complète', author: 'Ahmed Khaled', date: '2024-01-10', downloads: 1456, type: 'ZIP' },
+    { title: 'Base de données - SQL Server', author: 'Prof. Mohamed Ali', date: '2024-01-08', downloads: 1123, type: 'PDF' },
+    { title: 'Animation 3D - Blender Tutorial', author: 'Sara Ben Ammar', date: '2024-01-05', downloads: 756, type: 'PDF' },
+    { title: 'Projet Web Fullstack - Node.js + React', author: 'Youssef Mezghani', date: '2024-01-03', downloads: 1890, type: 'ZIP' }
+  ];
+  
+  document.getElementById('community-docs-list').innerHTML = documents.map(doc => `
+    <div class="community-doc-item">
+      <div class="doc-icon">📄</div>
+      <div class="doc-info">
+        <h4>${doc.title}</h4>
+        <p>Par ${doc.author} · ${doc.downloads} téléchargements · ${doc.type}</p>
+      </div>
+      <button class="btn-download-doc" onclick="downloadDocument('${doc.title}')">Télécharger</button>
+    </div>
+  `).join('');
+  
+  // Members not visible
+  document.getElementById('community-members-list').innerHTML = '<p style="text-align: center; padding: 40px; color: var(--text-gray);">Les membres ne sont pas visibles.</p>';
+  
+  // Show documents tab by default
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  document.querySelectorAll('.community-tab-content').forEach(content => content.classList.remove('active'));
+  document.querySelector('.tab-btn').classList.add('active');
+  document.getElementById('community-documents').classList.add('active');
+  
+  openModal('community-modal');
 }
 
 // Check and update joined universities on page load
@@ -718,28 +909,19 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 });
 
-// Filter universities by country and faculty
+// Filter universities by faculty, matière, university and search (Tunisia only)
 function filterUniversities() {
-  const filterCountry = document.getElementById('filter-country')?.value || '';
   const filterFaculty = document.getElementById('filter-faculty-type')?.value || '';
+  const filterMatiere = document.getElementById('filter-matiere-university')?.value || '';
+  const filterUniversity = document.getElementById('filter-university-name')?.value || '';
   const searchTerm = document.getElementById('search-university')?.value.toLowerCase() || '';
   
-  const countrySections = document.querySelectorAll('.country-section');
   const universityItems = document.querySelectorAll('.university-item');
-  
-  // Filter country sections
-  countrySections.forEach(section => {
-    const country = section.getAttribute('data-country');
-    if (filterCountry && country !== filterCountry) {
-      section.classList.add('hidden');
-    } else {
-      section.classList.remove('hidden');
-    }
-  });
   
   // Filter university items
   universityItems.forEach(item => {
     const faculty = item.getAttribute('data-faculty') || 'all';
+    const university = item.getAttribute('data-university') || '';
     const universityName = item.querySelector('h4')?.textContent.toLowerCase() || '';
     
     let show = true;
@@ -749,14 +931,18 @@ function filterUniversities() {
       show = false;
     }
     
-    // Filter by search term
-    if (searchTerm && !universityName.includes(searchTerm)) {
+    // Filter by matière
+    if (filterMatiere && faculty !== 'all' && !faculty.includes(filterMatiere)) {
       show = false;
     }
     
-    // Filter by country (if country section is hidden, hide items too)
-    const parentSection = item.closest('.country-section');
-    if (parentSection && parentSection.classList.contains('hidden')) {
+    // Filter by university
+    if (filterUniversity && university !== filterUniversity) {
+      show = false;
+    }
+    
+    // Filter by search term
+    if (searchTerm && !universityName.includes(searchTerm)) {
       show = false;
     }
     
@@ -766,16 +952,13 @@ function filterUniversities() {
       item.classList.add('hidden');
     }
   });
-}
-
-// Set Tunisia as default on page load
-document.addEventListener('DOMContentLoaded', function() {
-  const filterCountry = document.getElementById('filter-country');
-  if (filterCountry) {
-    filterCountry.value = 'tunisie';
-    filterUniversities();
+  
+  // Show notification if no results
+  const visibleItems = Array.from(universityItems).filter(item => !item.classList.contains('hidden'));
+  if (visibleItems.length === 0 && (filterFaculty || filterMatiere || filterUniversity || searchTerm)) {
+    showNotification('Aucune université trouvée avec ces critères', 'warning');
   }
-});
+}
 
 // University courses data
 const universityCourses = {
@@ -859,7 +1042,7 @@ function viewUniversityCourses(universityId, universityName) {
       <div class="course-modal-item">
         <div class="course-modal-icon">📚</div>
         <div class="course-modal-info">
-          <h4>${course.name}</h4>
+          <h4><a href="#" onclick="viewCourseDocuments('${course.code}', '${course.name}'); return false;" class="course-link">${course.name}</a></h4>
           <p>Code : ${course.code} · ${course.faculty}</p>
           <div class="course-modal-stats">
             <span>📄 ${course.documents} documents</span>
@@ -875,9 +1058,66 @@ function viewUniversityCourses(universityId, universityName) {
 }
 
 function viewCourseDocuments(courseCode, courseName) {
-  showNotification(`Redirection vers les documents du cours "${courseName}" (${courseCode})`);
-  // In a real application, this would redirect to a page showing documents for this course
-  // For now, we'll just show a notification
+  // Close courses modal
+  closeModal('courses-modal');
+  
+  // Show documents for this course
+  const modal = document.getElementById('community-modal');
+  const nameEl = document.getElementById('community-name');
+  
+  if (!modal || !nameEl) return;
+  
+  nameEl.textContent = `Documents - ${courseName} (${courseCode})`;
+  
+  // Mock documents for each course
+  const courseDocuments = {
+    'ISIMS-101': [
+      { title: 'Cours 1 - Introduction au HTML', author: 'Prof. Ahmed', downloads: 456, type: 'PDF' },
+      { title: 'Cours 2 - CSS Avancé', author: 'Prof. Ahmed', downloads: 389, type: 'PDF' },
+      { title: 'TP JavaScript - Projet complet', author: 'Prof. Ahmed', downloads: 567, type: 'ZIP' }
+    ],
+    'ISIMS-102': [
+      { title: 'Cours Design Graphique', author: 'Dr. Fatma', downloads: 234, type: 'PDF' },
+      { title: 'Tutorial Photoshop', author: 'Dr. Fatma', downloads: 345, type: 'PDF' }
+    ],
+    'ISIMS-201': [
+      { title: 'Cours POO - Concepts de base', author: 'Prof. Mohamed', downloads: 678, type: 'PDF' },
+      { title: 'TP Java - Classes et objets', author: 'Prof. Mohamed', downloads: 512, type: 'ZIP' }
+    ],
+    'ISIMS-202': [
+      { title: 'Cours Base de données', author: 'Prof. Ali', downloads: 445, type: 'PDF' },
+      { title: 'TP SQL Server', author: 'Prof. Ali', downloads: 389, type: 'PDF' }
+    ],
+    'ISIMS-301': [
+      { title: 'Cours Graphisme', author: 'Dr. Sara', downloads: 234, type: 'PDF' }
+    ],
+    'ISIMS-302': [
+      { title: 'Tutorial Animation 3D', author: 'Dr. Youssef', downloads: 189, type: 'PDF' }
+    ]
+  };
+  
+  const docs = courseDocuments[courseCode] || [
+    { title: 'Document du cours', author: 'Professeur', downloads: 100, type: 'PDF' }
+  ];
+  
+  document.getElementById('community-docs-list').innerHTML = docs.map(doc => `
+    <div class="community-doc-item">
+      <div class="doc-icon">📄</div>
+      <div class="doc-info">
+        <h4>${doc.title}</h4>
+        <p>Par ${doc.author} · ${doc.downloads} téléchargements · ${doc.type}</p>
+      </div>
+      <button class="btn-download-doc" onclick="downloadDocument('${doc.title}')">Télécharger</button>
+    </div>
+  `).join('');
+  
+  // Show documents tab
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  document.querySelectorAll('.community-tab-content').forEach(content => content.classList.remove('active'));
+  document.querySelector('.tab-btn').classList.add('active');
+  document.getElementById('community-documents').classList.add('active');
+  
+  openModal('community-modal');
 }
 
 // University Details for ISIMS
@@ -1015,49 +1255,156 @@ function viewCommunity(communityId, communityName) {
   
   nameEl.textContent = communityName;
   
-  // Mock data for documents and members
-  const documents = [
-    { title: 'Cours d\'anatomie - Chapitre 1', author: 'Dr. Ahmed', date: '2024-01-15', downloads: 234 },
-    { title: 'Fiches de révision PACES', author: 'Marie D.', date: '2024-01-10', downloads: 567 },
-    { title: 'QCM corrigés médecine', author: 'Prof. Ben Ali', date: '2024-01-05', downloads: 890 }
-  ];
+  // Get community data from localStorage or use default
+  let communities = JSON.parse(localStorage.getItem('communities')) || [];
+  let community = communities.find(c => c.id === communityId) || null;
   
-  const members = [
-    { name: 'Ahmed Ben Salah', role: 'Étudiant L3', joined: '2023-09-15' },
-    { name: 'Marie Dubois', role: 'Étudiant L2', joined: '2023-10-20' },
-    { name: 'Mohamed Trabelsi', role: 'Étudiant L1', joined: '2024-01-05' }
-  ];
+  // Mock data for documents based on community type (with name/anonymous option)
+  let documents = [];
+  if (communityId === 'isims') {
+    documents = [
+      { title: 'Cours Python - Bases de données', author: 'Ahmed Ben Ali', authorType: 'name', date: '2024-01-15', downloads: 234, type: 'PDF' },
+      { title: 'Projet Web Full Stack', author: 'Anonyme', authorType: 'anonymous', date: '2024-01-10', downloads: 567, type: 'ZIP' },
+      { title: 'Fiches révision Algorithmes', author: 'Sara Mohamed', authorType: 'name', date: '2024-01-05', downloads: 890, type: 'PDF' },
+      { title: 'TP Réseaux et Sécurité', author: 'Anonyme', authorType: 'anonymous', date: '2024-01-12', downloads: 456, type: 'PDF' },
+      { title: 'Mémoire Intelligence Artificielle', author: 'Mohamed Khaled', authorType: 'name', date: '2024-01-08', downloads: 1234, type: 'PDF' }
+    ];
+  } else if (communityId === 'medecine') {
+    documents = [
+      { title: 'Cours d\'anatomie - Chapitre 1', author: 'Dr. Ahmed', authorType: 'name', date: '2024-01-15', downloads: 234, type: 'PDF' },
+      { title: 'Fiches de révision PACES', author: 'Anonyme', authorType: 'anonymous', date: '2024-01-10', downloads: 567, type: 'PDF' },
+      { title: 'QCM corrigés médecine', author: 'Prof. Ben Ali', authorType: 'name', date: '2024-01-05', downloads: 890, type: 'PDF' }
+    ];
+  } else if (communityId === 'droit') {
+    documents = [
+      { title: 'Cours de droit constitutionnel', author: 'Prof. Ben Ali', authorType: 'name', date: '2024-01-14', downloads: 312, type: 'PDF' },
+      { title: 'Fiches de révision droit civil', author: 'Anonyme', authorType: 'anonymous', date: '2024-01-08', downloads: 445, type: 'PDF' }
+    ];
+  } else if (communityId === 'ingenierie') {
+    documents = [
+      { title: 'Projet Arduino complet', author: 'Ahmed T.', authorType: 'name', date: '2024-01-16', downloads: 678, type: 'ZIP' },
+      { title: 'Cours de mécanique des fluides', author: 'Anonyme', authorType: 'anonymous', date: '2024-01-11', downloads: 523, type: 'PDF' }
+    ];
+  } else {
+    documents = [
+      { title: 'Document de la communauté', author: 'Anonyme', authorType: 'anonymous', date: '2024-01-15', downloads: 123, type: 'PDF' }
+    ];
+  }
   
-  document.getElementById('community-docs-list').innerHTML = documents.map(doc => `
-    <div class="community-doc-item">
-      <div class="doc-icon">📄</div>
-      <div class="doc-info">
-        <h4>${doc.title}</h4>
-        <p>Par ${doc.author} · ${doc.downloads} téléchargements</p>
+  // Add community documents if they exist
+  if (community && community.documents) {
+    documents = [...documents, ...community.documents];
+  }
+  
+  // Display documents in Discord-like style
+  const docsList = document.getElementById('documents-list');
+  if (docsList) {
+    docsList.innerHTML = documents.length > 0 ? documents.map(doc => `
+      <div class="document-item-discord">
+        <div class="doc-icon-discord">📄</div>
+        <div class="doc-content-discord">
+          <div class="doc-header-discord">
+            <span class="doc-title-discord">${doc.title}</span>
+            <span class="doc-type-discord">${doc.type}</span>
+          </div>
+          <div class="doc-meta-discord">
+            <span class="doc-author-discord ${doc.authorType === 'anonymous' ? 'anonymous' : ''}">
+              ${doc.authorType === 'anonymous' ? '👤 Anonyme' : `👤 ${doc.author}`}
+            </span>
+            <span class="doc-separator">·</span>
+            <span class="doc-date">${new Date(doc.date).toLocaleDateString('fr-FR')}</span>
+            <span class="doc-separator">·</span>
+            <span class="doc-downloads">⬇️ ${doc.downloads} téléchargements</span>
+          </div>
+        </div>
+        <button class="btn-download-doc-discord" onclick="downloadDocument('${doc.title}')">Télécharger</button>
       </div>
-      <button class="btn-download-doc">Télécharger</button>
-    </div>
-  `).join('');
+    `).join('') : '<p style="text-align: center; padding: 40px; color: var(--text-gray);">Aucun document disponible pour le moment.</p>';
+  }
   
-  document.getElementById('community-members-list').innerHTML = members.map(member => `
-    <div class="community-member-item">
-      <div class="member-avatar">${member.name.charAt(0)}</div>
-      <div class="member-info">
-        <h4>${member.name}</h4>
-        <p>${member.role} · Membre depuis ${member.joined}</p>
+  // Also update modal if it exists
+  const modalDocsList = document.getElementById('community-docs-list');
+  if (modalDocsList) {
+    modalDocsList.innerHTML = documents.length > 0 ? documents.map(doc => `
+      <div class="community-doc-item">
+        <div class="doc-icon">📄</div>
+        <div class="doc-info">
+          <h4>${doc.title}</h4>
+          <p>Par ${doc.authorType === 'anonymous' ? '👤 Anonyme' : doc.author} · ${doc.downloads} téléchargements · ${doc.type}</p>
+        </div>
+        <button class="btn-download-doc" onclick="downloadDocument('${doc.title}')">Télécharger</button>
       </div>
-    </div>
-  `).join('');
+    `).join('') : '<p style="text-align: center; padding: 40px; color: var(--text-gray);">Aucun document disponible pour le moment.</p>';
+  }
+  
+  // Members not visible as requested
+  const membersList = document.getElementById('community-members-list');
+  if (membersList) {
+    membersList.innerHTML = '<p style="text-align: center; padding: 40px; color: var(--text-gray);">Les membres ne sont pas visibles.</p>';
+  }
+  
+  // If on community page, don't open modal
+  if (window.location.pathname.includes('community.html')) {
+    return;
+  }
   
   openModal('community-modal');
+}
+
+// Filter community documents
+function filterCommunityDocuments() {
+  if (!window.location.pathname.includes('community.html')) return;
+  
+  const countryFilter = document.getElementById('filter-country-community')?.value || '';
+  const matiereFilter = document.getElementById('filter-matiere-community')?.value || '';
+  const universityFilter = document.getElementById('filter-university-community')?.value || '';
+  
+  // Get current community
+  const activeCommunity = document.querySelector('.community-item.active');
+  if (!activeCommunity) return;
+  
+  const communityId = activeCommunity.getAttribute('onclick')?.match(/'([^']+)'/)?.[1] || 'isims';
+  loadCommunity(communityId);
+}
+
+// Load community on page load
+function loadCommunityOnPageLoad() {
+  if (window.location.pathname.includes('community.html')) {
+    loadCommunity('isims');
+  }
+}
+
+function downloadDocument(docTitle) {
+  showNotification(`Téléchargement de "${docTitle}" en cours...`);
+  // In a real app, this would trigger actual download
 }
 
 function showCommunityTab(tab) {
   document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
   document.querySelectorAll('.community-tab-content').forEach(content => content.classList.remove('active'));
   
-  event.target.classList.add('active');
+  if (event && event.target) {
+    event.target.classList.add('active');
+  }
   document.getElementById(`community-${tab}`).classList.add('active');
+}
+
+function addMatiereToCommunity(event) {
+  event.preventDefault();
+  const name = document.getElementById('matiere-name').value;
+  const code = document.getElementById('matiere-code').value;
+  const description = document.getElementById('matiere-description').value;
+  
+  if (!name) {
+    showNotification('Veuillez remplir le nom de la matière', 'warning');
+    return;
+  }
+  
+  showNotification(`Matière "${name}" ajoutée avec succès à la communauté !`);
+  closeModal('add-matiere-modal');
+  event.target.reset();
+  
+  // In a real app, this would add the matière to the community
 }
 
 // Add Faculty function
@@ -1106,7 +1453,7 @@ const documentData = {
           </ul>
         </div>
         <div class="document-actions-preview">
-          <button class="btn-add-cart" onclick="handlePurchase(10, 'Acheter livre annoté prépa ingénieur - Physique MPSI', 28); closeModal('document-modal');">Acheter pour 28€</button>
+          <button class="btn-add-cart" onclick="handlePurchase(10, 'Acheter livre annoté prépa ingénieur - Physique MPSI', 28); closeModal('document-modal');">Acheter pour ${formatPrice(28)}</button>
         </div>
       </div>
     `
@@ -1133,7 +1480,7 @@ const documentData = {
           </ul>
         </div>
         <div class="document-actions-preview">
-          <button class="btn-add-cart" onclick="handlePurchase(11, 'Livre de droit constitutionnel annoté L1', 22); closeModal('document-modal');">Acheter pour 22€</button>
+          <button class="btn-add-cart" onclick="handlePurchase(11, 'Livre de droit constitutionnel annoté L1', 22); closeModal('document-modal');">Acheter pour ${formatPrice(22)}</button>
         </div>
       </div>
     `
@@ -1141,7 +1488,7 @@ const documentData = {
   12: {
     title: 'Anatomie médecine dentaire - Livre annoté',
     type: 'Livre',
-    description: 'Manuel d'anatomie avec surlignages',
+    description: 'Manuel d\'anatomie avec surlignages',
     preview: `
       <div class="document-preview">
         <div class="document-header">
@@ -1160,7 +1507,7 @@ const documentData = {
           </ul>
         </div>
         <div class="document-actions-preview">
-          <button class="btn-add-cart" onclick="handlePurchase(12, 'Anatomie médecine dentaire - Livre annoté', 35); closeModal('document-modal');">Acheter pour 35€</button>
+          <button class="btn-add-cart" onclick="handlePurchase(12, 'Anatomie médecine dentaire - Livre annoté', 35); closeModal('document-modal');">Acheter pour ${formatPrice(35)}</button>
         </div>
       </div>
     `
@@ -1168,7 +1515,7 @@ const documentData = {
   13: {
     title: 'Mathématiques prépa PCSI - Livre avec corrections',
     type: 'Livre',
-    description: 'Livre avec corrections d'exercices détaillées',
+    description: 'Livre avec corrections d\'exercices détaillées',
     preview: `
       <div class="document-preview">
         <div class="document-header">
@@ -1187,7 +1534,7 @@ const documentData = {
           </ul>
         </div>
         <div class="document-actions-preview">
-          <button class="btn-add-cart" onclick="handlePurchase(13, 'Mathématiques prépa PCSI - Livre avec corrections', 25); closeModal('document-modal');">Acheter pour 25€</button>
+          <button class="btn-add-cart" onclick="handlePurchase(13, 'Mathématiques prépa PCSI - Livre avec corrections', 25); closeModal('document-modal');">Acheter pour ${formatPrice(25)}</button>
         </div>
       </div>
     `
@@ -1214,7 +1561,7 @@ const documentData = {
           </ul>
         </div>
         <div class="document-actions-preview">
-          <button class="btn-add-cart" onclick="handlePurchase(14, 'Génie civil - Mécanique des structures annoté', 30); closeModal('document-modal');">Acheter pour 30€</button>
+          <button class="btn-add-cart" onclick="handlePurchase(14, 'Génie civil - Mécanique des structures annoté', 30); closeModal('document-modal');">Acheter pour ${formatPrice(30)}</button>
         </div>
       </div>
     `
@@ -1248,7 +1595,7 @@ const documentData = {
           </div>
         </div>
         <div class="document-actions-preview">
-          <button class="btn-add-cart" onclick="handlePurchase(1, 'Livre annoté prépa MPSI - Mathématiques', 25); closeModal('document-modal');">Acheter pour 25€</button>
+          <button class="btn-add-cart" onclick="handlePurchase(1, 'Livre annoté prépa MPSI - Mathématiques', 25); closeModal('document-modal');">Acheter pour ${formatPrice(25)}</button>
         </div>
       </div>
     `
@@ -1284,7 +1631,7 @@ const documentData = {
           </div>
         </div>
         <div class="document-actions-preview">
-          <button class="btn-add-cart" onclick="handlePurchase(2, 'Fiches de révision médecine dentaire', 12); closeModal('document-modal');">Acheter pour 12€</button>
+          <button class="btn-add-cart" onclick="handlePurchase(2, 'Fiches de révision médecine dentaire', 12); closeModal('document-modal');">Acheter pour ${formatPrice(12)}</button>
         </div>
       </div>
     `
@@ -1292,7 +1639,7 @@ const documentData = {
   3: {
     title: 'Dataset pour projet machine learning étudiant',
     type: 'Dataset',
-    description: 'Jeu de données nettoyé avec notebook Jupyter et exemples d'analyse',
+    description: 'Jeu de données nettoyé avec notebook Jupyter et exemples d\'analyse',
     preview: `
       <div class="document-preview">
         <div class="document-header">
@@ -1354,12 +1701,311 @@ const documentData = {
           </div>
         </div>
         <div class="document-actions-preview">
-          <button class="btn-add-cart" onclick="handlePurchase(4, 'Template PowerPoint soutenance master', 8); closeModal('document-modal');">Acheter pour 8€</button>
+          <button class="btn-add-cart" onclick="handlePurchase(4, 'Template PowerPoint soutenance master', 8); closeModal('document-modal');">Acheter pour ${formatPrice(8)}</button>
         </div>
       </div>
     `
   }
 };
+
+// Documents data for doclab.html
+const documentsData = [
+  {
+    id: 'doc1',
+    title: 'Fiches de révision médecine dentaire',
+    description: 'Fiches complètes par chapitre avec schémas anatomiques, définitions clés, QCM récapitulatifs et moyens mnémotechniques. Couvre tout le programme PACES dentaire.',
+    type: 'fiche-revision',
+    matiere: 'anatomie',
+    universite: 'fms',
+    faculty: 'Médecine',
+    level: 'PACES',
+    rating: 4.9,
+    price: 15,
+    image: '📄',
+    author: 'Étudiant anonyme'
+  },
+  {
+    id: 'doc2',
+    title: 'Mémoire génie civil exemple PDF',
+    description: 'Mémoire de master complet sur la construction durable avec problématique, méthodologie, résultats et conclusion. Structure type pour inspiration.',
+    type: 'memoire',
+    matiere: 'genie-civil',
+    universite: 'enis',
+    faculty: 'Ingénierie',
+    level: 'Master',
+    rating: 4.6,
+    price: 20,
+    image: '📄',
+    author: 'Étudiant anonyme'
+  },
+  {
+    id: 'doc3',
+    title: 'Rapport de stage marketing digital L3',
+    description: 'Rapport complet avec contexte entreprise, missions réalisées, compétences acquises et réflexion personnelle. Format professionnel.',
+    type: 'rapport-stage',
+    matiere: 'marketing',
+    universite: 'fsjps',
+    faculty: 'Économie',
+    level: 'L3',
+    rating: 4.5,
+    price: 12,
+    image: '📄',
+    author: 'Étudiant anonyme'
+  },
+  {
+    id: 'doc4',
+    title: 'Polycopiés droit administratif L2',
+    description: 'Cours complets avec cas pratiques, jurisprudence et schémas récapitulatifs. Idéal pour révisions partiels et examens finaux.',
+    type: 'polycopie',
+    matiere: 'droit-civil',
+    universite: 'fsjps',
+    faculty: 'Droit',
+    level: 'L2',
+    rating: 4.7,
+    price: 10,
+    image: '📄',
+    author: 'Étudiant anonyme'
+  },
+  {
+    id: 'doc5',
+    title: 'Fiches révision biochimie médecine',
+    description: 'Fiches synthétiques par chapitre avec cycles métaboliques, formules chimiques et tableaux récapitulatifs. Parfait pour examens.',
+    type: 'fiche-revision',
+    matiere: 'biochimie',
+    universite: 'fms',
+    faculty: 'Médecine',
+    level: 'L2',
+    rating: 4.8,
+    price: 18,
+    image: '📄',
+    author: 'Étudiant anonyme'
+  },
+  {
+    id: 'doc6',
+    title: 'Mémoire informatique - Intelligence Artificielle',
+    description: 'Mémoire de master sur les réseaux de neurones et le deep learning. Inclut code source et résultats expérimentaux.',
+    type: 'memoire',
+    matiere: 'informatique',
+    universite: 'isims',
+    faculty: 'Ingénierie',
+    level: 'Master',
+    rating: 4.9,
+    price: 25,
+    image: '📄',
+    author: 'Étudiant anonyme'
+  },
+  {
+    id: 'doc7',
+    title: 'Fiches révision physiologie humaine',
+    description: 'Fiches complètes sur le système cardiovasculaire, respiratoire et digestif. Schémas et tableaux récapitulatifs.',
+    type: 'fiche-revision',
+    matiere: 'physiologie',
+    universite: 'fms',
+    faculty: 'Médecine',
+    level: 'L2',
+    rating: 4.7,
+    price: 16,
+    image: '📄',
+    author: 'Étudiant anonyme'
+  },
+  {
+    id: 'doc8',
+    title: 'Rapport de stage développement web',
+    description: 'Rapport de stage L3 sur le développement d\'une application web moderne avec React et Node.js.',
+    type: 'rapport-stage',
+    matiere: 'informatique',
+    universite: 'isims',
+    faculty: 'Ingénierie',
+    level: 'L3',
+    rating: 4.6,
+    price: 14,
+    image: '📄',
+    author: 'Étudiant anonyme'
+  }
+];
+
+// Load documents on doclab.html
+function loadDocuments() {
+  if (!window.location.pathname.includes('doclab.html')) return;
+  
+  const documentsList = document.getElementById('documents-list');
+  if (!documentsList) return;
+  
+  renderDocuments(documentsData);
+}
+
+// Render documents
+function renderDocuments(documents) {
+  const documentsList = document.getElementById('documents-list');
+  const noResults = document.getElementById('no-results');
+  
+  if (!documentsList) return;
+  
+  if (documents.length === 0) {
+    documentsList.style.display = 'none';
+    if (noResults) noResults.style.display = 'block';
+    return;
+  }
+  
+  documentsList.style.display = 'block';
+  if (noResults) noResults.style.display = 'none';
+  
+  const universiteNames = {
+    'isims': 'ISIMS - Sfax',
+    'enis': 'ENIS - Sfax',
+    'fms': 'FMS - Sfax',
+    'fsjps': 'FSJPS - Sfax',
+    'enisia': 'ENISIA - Sousse',
+    'fst': 'FST - Tunis',
+    'insat': 'INSAT - Tunis',
+    'fmd': 'FMD - Tunis'
+  };
+  
+  const matiereNames = {
+    'anatomie': 'Anatomie',
+    'physiologie': 'Physiologie',
+    'biochimie': 'Biochimie',
+    'droit-civil': 'Droit Civil',
+    'droit-constitutionnel': 'Droit Constitutionnel',
+    'genie-civil': 'Génie Civil',
+    'informatique': 'Informatique',
+    'marketing': 'Marketing',
+    'economie': 'Économie'
+  };
+  
+  documentsList.innerHTML = documents.map(doc => {
+    const stars = '★'.repeat(Math.floor(doc.rating)) + '☆'.repeat(5 - Math.floor(doc.rating));
+    
+    return `
+      <div class="resource-item">
+        <div class="resource-icon">${doc.image}</div>
+        <div class="resource-info">
+          <h3>${doc.title}</h3>
+          <p>${doc.description}</p>
+          <div class="resource-meta">
+            <span>${doc.faculty} · ${doc.level} · ${universiteNames[doc.universite] || doc.universite} · ${matiereNames[doc.matiere] || doc.matiere}</span>
+            <span class="rating">${stars} (${doc.rating})</span>
+            <span class="price">${formatPrice(doc.price)}</span>
+          </div>
+        </div>
+        <div class="resource-actions">
+          <button class="btn-view" onclick="viewDocumentPreview('${doc.id}')">Voir</button>
+          <button class="btn-follow-doc" onclick="followDocument('${doc.id}')" title="Suivre ce document">⭐</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// Filter documents
+function filterDocuments() {
+  if (!window.location.pathname.includes('doclab.html')) return;
+  
+  const matiereFilter = document.getElementById('filter-matiere')?.value || '';
+  const typeFilter = document.getElementById('filter-type')?.value || '';
+  const universiteFilter = document.getElementById('filter-universite')?.value || '';
+  const ratingFilter = document.getElementById('filter-rating')?.value || '';
+  
+  let filtered = documentsData.filter(doc => {
+    if (matiereFilter && doc.matiere !== matiereFilter) return false;
+    if (typeFilter && doc.type !== typeFilter) return false;
+    if (universiteFilter && doc.universite !== universiteFilter) return false;
+    if (ratingFilter && doc.rating < parseFloat(ratingFilter)) return false;
+    return true;
+  });
+  
+  renderDocuments(filtered);
+}
+
+// View document preview
+function viewDocumentPreview(docId) {
+  const doc = documentsData.find(d => d.id === docId);
+  if (!doc) {
+    showNotification('Document non disponible', 'warning');
+    return;
+  }
+  
+  const modal = document.getElementById('document-modal');
+  const modalTitle = document.getElementById('document-title');
+  const modalContent = document.getElementById('document-content');
+  
+  if (!modal || !modalTitle || !modalContent) return;
+  
+  const universiteNames = {
+    'isims': 'ISIMS - Sfax',
+    'enis': 'ENIS - Sfax',
+    'fms': 'FMS - Sfax',
+    'fsjps': 'FSJPS - Sfax',
+    'enisia': 'ENISIA - Sousse',
+    'fst': 'FST - Tunis',
+    'insat': 'INSAT - Tunis',
+    'fmd': 'FMD - Tunis'
+  };
+  
+  const typeNames = {
+    'fiche-revision': 'Fiche de révision',
+    'memoire': 'Mémoire',
+    'rapport-stage': 'Rapport de stage',
+    'polycopie': 'Polycopié'
+  };
+  
+  const matiereNames = {
+    'anatomie': 'Anatomie',
+    'physiologie': 'Physiologie',
+    'biochimie': 'Biochimie',
+    'droit-civil': 'Droit Civil',
+    'droit-constitutionnel': 'Droit Constitutionnel',
+    'genie-civil': 'Génie Civil',
+    'informatique': 'Informatique',
+    'marketing': 'Marketing',
+    'economie': 'Économie'
+  };
+  
+  const stars = '★'.repeat(Math.floor(doc.rating)) + '☆'.repeat(5 - Math.floor(doc.rating));
+  
+  modalTitle.textContent = doc.title;
+  modalContent.innerHTML = `
+    <div class="document-preview">
+      <div class="document-header">
+        <h3>📄 Aperçu du document</h3>
+        <div class="document-info-grid">
+          <p><strong>Type :</strong> ${typeNames[doc.type] || doc.type}</p>
+          <p><strong>Matière :</strong> ${matiereNames[doc.matiere] || doc.matiere}</p>
+          <p><strong>Université :</strong> ${universiteNames[doc.universite] || doc.universite}</p>
+          <p><strong>Faculté :</strong> ${doc.faculty}</p>
+          <p><strong>Niveau :</strong> ${doc.level}</p>
+          <p><strong>Note :</strong> ${stars} (${doc.rating})</p>
+          <p><strong>Auteur :</strong> ${doc.author}</p>
+        </div>
+      </div>
+      <div class="document-details">
+        <h4>Description :</h4>
+        <p>${doc.description}</p>
+      </div>
+      <div class="document-actions-preview">
+        <button class="btn-add-cart" onclick="handlePurchase('${doc.id}', '${doc.title}', ${doc.price}); closeModal('document-modal');">${doc.price === 0 ? 'Télécharger gratuitement' : 'Acheter pour ' + formatPrice(doc.price)}</button>
+      </div>
+    </div>
+  `;
+  
+  openModal('document-modal');
+}
+
+// Follow document (works for visitors too)
+function followDocument(docId) {
+  const followed = JSON.parse(localStorage.getItem('followedDocuments')) || [];
+  
+  if (followed.includes(docId)) {
+    followed.splice(followed.indexOf(docId), 1);
+    showNotification('Document retiré de vos suivis', 'info');
+  } else {
+    followed.push(docId);
+    showNotification('Document ajouté à vos suivis', 'success');
+  }
+  
+  localStorage.setItem('followedDocuments', JSON.stringify(followed));
+  updateVisitorStats();
+}
 
 function viewDocument(resourceId) {
   const doc = documentData[resourceId];
@@ -1378,6 +2024,103 @@ function viewDocument(resourceId) {
   modalContent.innerHTML = doc.preview;
   
   openModal('document-modal');
+}
+
+// View code function for Code & Data Pool
+function viewCode(codeId) {
+  const modal = document.getElementById('document-modal');
+  const modalTitle = document.getElementById('document-title');
+  const modalContent = document.getElementById('document-content');
+  
+  if (!modal || !modalTitle || !modalContent) return;
+  
+  // Sample code previews
+  const codePreviews = {
+    30: { title: 'Dataset Machine Learning - Notebook Jupyter', code: '# Analyse exploratoire des données\ndf = pd.read_csv("data.csv")\ndf.head()\n\n# Visualisation\ndf.describe()\nplt.figure(figsize=(10, 6))\nsns.heatmap(df.corr(), annot=True)' },
+    31: { title: 'Script Python - Analyse données pandas', code: 'import pandas as pd\nimport matplotlib.pyplot as plt\n\n# Chargement des données\ndata = pd.read_csv("dataset.csv")\n\n# Analyse statistique\nprint(data.describe())\n\n# Visualisation\ndata.plot(kind="hist", bins=50)\nplt.show()' },
+    32: { title: 'Modèle 3D - Fichier STL', code: 'Modèle 3D disponible en téléchargement.\nFormat: STL\nFichiers inclus:\n- piece_mecanique.stl\n- documentation.pdf\n- specifications.txt' },
+    33: { title: 'Code MATLAB - Simulation CFD', code: '% Simulation mécanique des fluides\n% Paramètres\ndensity = 1.225;\nviscosity = 1.81e-5;\n\n% Résolution\nfor i = 1:iterations\n    % Calcul des vitesses\n    u = solveVelocity(u, p);\n    p = solvePressure(p, u);\nend' },
+    34: { title: 'Notebook Jupyter - Classification images CNN', code: 'import tensorflow as tf\nfrom tensorflow import keras\n\n# Modèle CNN\nmodel = keras.Sequential([\n    keras.layers.Conv2D(32, (3,3), activation="relu"),\n    keras.layers.MaxPooling2D(2,2),\n    keras.layers.Flatten(),\n    keras.layers.Dense(128, activation="relu"),\n    keras.layers.Dense(10, activation="softmax")\n])\n\nmodel.compile(optimizer="adam", loss="sparse_categorical_crossentropy")\nmodel.fit(train_images, train_labels, epochs=10)' },
+    35: { title: 'API REST Node.js + Express', code: 'const express = require("express");\nconst app = express();\n\n// Middleware\napp.use(express.json());\n\n// Routes\napp.get("/api/users", (req, res) => {\n    res.json({ users: [] });\n});\n\napp.listen(3000, () => {\n    console.log("Server running on port 3000");\n});' },
+    36: { title: 'Application React - Gestion bibliothèque', code: 'import React, { useState } from "react";\n\nfunction LibraryApp() {\n    const [books, setBooks] = useState([]);\n    \n    return (\n        <div>\n            <h1>Ma Bibliothèque</h1>\n            {books.map(book => (\n                <div key={book.id}>{book.title}</div>\n            ))}\n        </div>\n    );\n}\n\nexport default LibraryApp;' },
+    37: { title: 'Algorithmes tri et recherche - Python', code: 'def quicksort(arr):\n    if len(arr) <= 1:\n        return arr\n    pivot = arr[len(arr) // 2]\n    left = [x for x in arr if x < pivot]\n    middle = [x for x in arr if x == pivot]\n    right = [x for x in arr if x > pivot]\n    return quicksort(left) + middle + quicksort(right)\n\ndef binary_search(arr, target):\n    left, right = 0, len(arr) - 1\n    while left <= right:\n        mid = (left + right) // 2\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n    return -1' }
+  };
+  
+  const codeData = codePreviews[codeId];
+  if (!codeData) {
+    showNotification('Code non disponible', 'warning');
+    return;
+  }
+  
+  modalTitle.textContent = codeData.title;
+  modalContent.innerHTML = `<pre><code>${codeData.code}</code></pre><p style="margin-top: 20px;"><strong>Note:</strong> Ceci est un aperçu. Téléchargez le fichier complet pour accéder à tout le code source.</p>`;
+  
+  openModal('document-modal');
+}
+
+// View template function for PitchFactory
+function viewTemplate(templateId) {
+  const modal = document.getElementById('document-modal');
+  const modalTitle = document.getElementById('document-title');
+  const modalContent = document.getElementById('document-content');
+  
+  if (!modal || !modalTitle || !modalContent) return;
+  
+  // Sample template previews
+  const templatePreviews = {
+    40: { title: 'Template PowerPoint - Soutenance Master', preview: 'Aperçu du template PowerPoint professionnel avec structure complète:\n\n- Slide 1: Page de titre\n- Slide 2: Contexte et problématique\n- Slide 3: Méthodologie\n- Slide 4: Résultats\n- Slide 5: Perspectives\n- Slide 6: Conclusion\n\nDesign moderne avec animations et transitions.' },
+    41: { title: 'Templates Canva - Soutenance PFE', preview: 'Collection de 5 templates Canva:\n\n1. Template moderne avec dégradés\n2. Template minimaliste professionnel\n3. Template coloré et dynamique\n4. Template sobre et élégant\n5. Template technique avec schémas\n\nChaque template inclut des icônes et un guide de personnalisation.' },
+    42: { title: 'Exemple présentation soutenance réussie (18/20)', preview: 'Présentation complète d\'un mémoire noté 18/20 avec:\n\n- Commentaires sur chaque slide\n- Explications des choix de design\n- Structure orale détaillée\n- Conseils pour répondre aux questions\n- Timing recommandé\n\nParfait pour comprendre ce qui fonctionne.' },
+    43: { title: 'Guide conseils oratoires + Template', preview: 'Package complet incluant:\n\nTemplate PowerPoint:\n- Structure type\n- Design professionnel\n- Animations\n\nGuide PDF (20 pages):\n- Gestion du stress\n- Techniques de prise de parole\n- Réponses aux questions\n- Timing de présentation\n- Exemples concrets' },
+    44: { title: 'Template Google Slides - Projet ingénierie', preview: 'Template spécialisé pour projets techniques:\n\n- Sections pour schémas techniques\n- Espaces pour résultats expérimentaux\n- Zones de démonstration\n- Design sobre et professionnel\n- Compatible Google Slides\n\nGratuit et téléchargeable immédiatement.' },
+    45: { title: 'Template PowerPoint - Soutenance stage (Gratuit)', preview: 'Template simple et efficace pour présenter votre stage:\n\n- Structure claire\n- Sections obligatoires\n- Design professionnel\n- Facile à personnaliser\n- Parfait pour débutants\n\n100% gratuit, téléchargez maintenant!' },
+    46: { title: 'Template Canva - Mémoire master', preview: 'Template Canva premium avec:\n\n- Animations fluides\n- Transitions professionnelles\n- Design moderne et élégant\n- Compatible mobile\n- Instructions détaillées\n\nLien Canva fourni avec accès direct.' },
+    47: { title: 'Template PowerPoint - PFE informatique', preview: 'Template spécialisé pour projets informatiques:\n\n- Section architecture système\n- Zones pour code source\n- Espaces démonstrations\n- Design technique\n- Professionnel et moderne\n\nParfait pour PFE en développement.' }
+  };
+  
+  const templateData = templatePreviews[templateId];
+  if (!templateData) {
+    showNotification('Template non disponible', 'warning');
+    return;
+  }
+  
+  modalTitle.textContent = templateData.title;
+  modalContent.innerHTML = `<div style="white-space: pre-line; line-height: 1.8;">${templateData.preview}</div><p style="margin-top: 20px;"><strong>Note:</strong> Téléchargez le template pour accéder au fichier complet (.pptx, .pdf ou lien Canva).</p>`;
+  
+  openModal('document-modal');
+}
+
+// Update visitor stats
+function updateVisitorStats() {
+  const downloads = JSON.parse(localStorage.getItem('visitorDownloads')) || [];
+  const uploads = JSON.parse(localStorage.getItem('visitorUploads')) || [];
+  const followed = JSON.parse(localStorage.getItem('followedDocuments')) || [];
+  
+  const downloadsCount = document.getElementById('visitor-downloads');
+  const uploadsCount = document.getElementById('visitor-uploads');
+  const followingCount = document.getElementById('visitor-following');
+  
+  if (downloadsCount) downloadsCount.textContent = downloads.length;
+  if (uploadsCount) uploadsCount.textContent = uploads.length;
+  if (followingCount) followingCount.textContent = followed.length;
+  
+  // Update mini stats in profile icon
+  updateVisitorProfileIcon();
+}
+
+// Update visitor profile icon stats
+function updateVisitorProfileIcon() {
+  const downloads = JSON.parse(localStorage.getItem('visitorDownloads')) || [];
+  const uploads = JSON.parse(localStorage.getItem('visitorUploads')) || [];
+  const followed = JSON.parse(localStorage.getItem('followedDocuments')) || [];
+  
+  const downloadsMini = document.getElementById('visitor-downloads-mini');
+  const uploadsMini = document.getElementById('visitor-uploads-mini');
+  const followingMini = document.getElementById('visitor-following-mini');
+  
+  if (downloadsMini) downloadsMini.textContent = `⬇️ ${downloads.length}`;
+  if (uploadsMini) uploadsMini.textContent = `⬆️ ${uploads.length}`;
+  if (followingMini) followingMini.textContent = `⭐ ${followed.length}`;
 }
 
 function searchCourses() {
@@ -1399,11 +2142,7 @@ function searchCourses() {
 
 function addNewCourse(event) {
   event.preventDefault();
-  if (!isLoggedIn) {
-    showNotification('Veuillez vous connecter pour ajouter un cours', 'warning');
-    openModal('login-modal');
-    return;
-  }
+  // Visitors can add courses without login
   
   const courseName = document.getElementById('new-course-name').value;
   const courseFaculty = document.getElementById('new-course-faculty').value;
@@ -1542,9 +2281,95 @@ function goToStep(step) {
     }
   });
   
-  if (step === 3) {
+  // Show/hide content based on step
+  const uploadArea = document.getElementById('upload-area');
+  const uploadedFiles = document.getElementById('uploaded-files');
+  const uploadActions = document.getElementById('upload-actions');
+  const detailsSection = document.getElementById('upload-details-section');
+  
+  if (step === 1) {
+    // Step 1: Uploader
+    if (uploadArea) uploadArea.style.display = 'block';
+    if (uploadedFiles) uploadedFiles.style.display = 'block';
+    if (uploadActions) uploadActions.style.display = uploadedFiles.length >= 3 ? 'block' : 'none';
+    if (detailsSection) detailsSection.style.display = 'none';
+  } else if (step === 2) {
+    // Step 2: Détails
+    if (uploadArea) uploadArea.style.display = 'none';
+    if (uploadedFiles) uploadedFiles.style.display = 'none';
+    if (uploadActions) uploadActions.style.display = 'none';
+    if (detailsSection) {
+      detailsSection.style.display = 'block';
+      // Load details form for each uploaded file
+      loadDetailsForm();
+    }
+  } else if (step === 3) {
+    // Step 3: Terminé
+    if (uploadArea) uploadArea.style.display = 'none';
+    if (uploadedFiles) uploadedFiles.style.display = 'none';
+    if (uploadActions) uploadActions.style.display = 'none';
+    if (detailsSection) detailsSection.style.display = 'none';
     showNotification('Upload terminé avec succès ! Vos documents sont maintenant disponibles.');
   }
+}
+
+function loadDetailsForm() {
+  const detailsSection = document.getElementById('upload-details-section');
+  if (!detailsSection) return;
+  
+  const filesList = document.getElementById('files-details-list');
+  if (filesList && uploadedFiles && uploadedFiles.length > 0) {
+    filesList.innerHTML = uploadedFiles.map((file, index) => `
+      <div class="file-details-item">
+        <h3>Document ${index + 1}: ${file.name}</h3>
+        <input type="text" placeholder="Titre du document" class="file-title-input" data-index="${index}" value="${file.name}" />
+        <textarea placeholder="Description (optionnel)" class="file-desc-input" data-index="${index}" rows="3"></textarea>
+        <select class="file-matiere-input" data-index="${index}">
+          <option value="">Sélectionner une matière</option>
+          <option value="informatique">Informatique</option>
+          <option value="multimedia">Multimédia</option>
+          <option value="medecine">Médecine</option>
+          <option value="droit">Droit</option>
+          <option value="ingenierie">Ingénierie</option>
+        </select>
+        <label class="checkbox-label">
+          <input type="checkbox" class="file-anonymous-input" data-index="${index}" />
+          Publier anonymement
+        </label>
+      </div>
+    `).join('');
+  }
+}
+
+function submitUpload() {
+  // Collect all file details
+  const fileDetails = [];
+  uploadedFiles.forEach((file, index) => {
+    const title = document.querySelector(`.file-title-input[data-index="${index}"]`)?.value || file.name;
+    const desc = document.querySelector(`.file-desc-input[data-index="${index}"]`)?.value || '';
+    const matiere = document.querySelector(`.file-matiere-input[data-index="${index}"]`)?.value || '';
+    const anonymous = document.querySelector(`.file-anonymous-input[data-index="${index}"]`)?.checked || false;
+    
+    fileDetails.push({ file, title, desc, matiere, anonymous });
+  });
+  
+  // Save to localStorage
+  let uploads = JSON.parse(localStorage.getItem('uploads')) || [];
+  fileDetails.forEach(detail => {
+    uploads.push({
+      id: Date.now() + Math.random(),
+      name: detail.title,
+      filename: detail.file.name,
+      description: detail.desc,
+      matiere: detail.matiere,
+      anonymous: detail.anonymous,
+      date: new Date().toISOString()
+    });
+  });
+  localStorage.setItem('uploads', JSON.stringify(uploads));
+  
+  // Go to step 3
+  goToStep(3);
 }
 
 // Drag and drop for upload
@@ -1583,6 +2408,48 @@ document.addEventListener('DOMContentLoaded', function() {
     updateUploadProgress();
   }
 });
+
+// Book exchange functions
+function requestExchange(bookId, bookTitle) {
+  if (!isLoggedIn || !currentUser) {
+    showNotification('Veuillez vous connecter pour demander un échange', 'warning');
+    openModal('login-modal');
+    return false;
+  }
+  
+  // Store exchange request
+  let exchanges = JSON.parse(localStorage.getItem('exchangeRequests')) || [];
+  const exchange = {
+    id: Date.now(),
+    bookId: bookId,
+    bookTitle: bookTitle,
+    requester: currentUser.email,
+    status: 'pending',
+    date: new Date().toISOString()
+  };
+  exchanges.push(exchange);
+  localStorage.setItem('exchangeRequests', JSON.stringify(exchanges));
+  
+  showNotification(`Demande d'échange pour "${bookTitle}" envoyée !`);
+  return true;
+}
+
+function depositBook(bookId) {
+  if (!isLoggedIn || !currentUser) {
+    showNotification('Veuillez vous connecter pour déposer un livre', 'warning');
+    openModal('login-modal');
+    return false;
+  }
+  
+  // Open deposit modal or show form
+  if (bookId === 'new') {
+    showNotification('Formulaire de dépôt de livre ouvert. Vous pouvez déposer votre livre pour échange (non vendre).');
+  } else {
+    showNotification(`Formulaire de dépôt pour le livre sélectionné ouvert. Vous pouvez déposer votre livre pour échange (non vendre).`);
+  }
+  // In a real app, this would open a modal with a form
+  return true;
+}
 
 // Add CSS for notification animation
 const style = document.createElement('style');

@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <title>Fiches de révision médecine dentaire – DocLab | EDUEXCHANGE</title>
+  <title>Fiches de révision médecine dentaire – DocLab |  Eduتونسي </title>
   <meta name="description" content="Mémoires, rapports de stage, fiches de révision médecine dentaire, polycopiés. Système de notation et recommandations pour étudiants." />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" type="image/x-icon" href="favicon.ico" />
@@ -13,7 +13,7 @@
     <nav class="navbar">
       <div class="container">
         <a href="index.html" class="logo-container">
-          <img src="EduExchange_logo.png" alt="EDUEXCHANGE Logo" class="logo-img" />
+          <img src="EDUTOUNSI.png" alt=" Eduتونسي  Logo" class="logo-img" />
         </a>
         <ul class="nav-menu">
           <li><a href="index.html">Accueil</a></li>
@@ -21,56 +21,81 @@
           <li><a href="doclab.html" class="active">Documents</a></li>
           <li><a href="code-data-pool.html">Code & Data</a></li>
           <li><a href="pitchfactory.html">Templates</a></li>
-          <li><a href="projectkit-store.html">Kits</a></li>
-          <li><a href="matieres.html">Matières</a></li>
           <li><a href="upload.html">Déposer</a></li>
         </ul>
         <div class="nav-actions" id="nav-actions">
           <div id="user-menu" class="user-menu-container">
-            <a href="index.html#login-modal" class="btn-login">Se connecter</a>
-            <a href="index.html#signup-modal" class="btn-signup">Créer un compte</a>
+            <a href="#login-modal" class="btn-login" onclick="openModal('login-modal'); return false;">Se connecter</a>
           </div>
         </div>
       </div>
     </nav>
+    <!-- Visitor Profile Icon -->
+    <div class="visitor-profile-icon" id="visitor-profile-icon" onclick="openModal('login-modal')">
+      <div class="visitor-icon-small">👤</div>
+      <div class="visitor-stats-mini">
+        <span id="visitor-downloads-mini">⬇️ 0</span>
+        <span id="visitor-uploads-mini">⬆️ 0</span>
+        <span id="visitor-following-mini">⭐ 0</span>
+      </div>
+    </div>
   </header>
 
   <main>
     <section class="page-header">
       <div class="container">
         <h1>📄 DocLab</h1>
-        <p>Mémoires, rapports de stage, fiches de révision, polycopiés. Système de notation et de recommandations.</p>
+        <p>Mémoires, rapports de stage, fiches de révision, polycopiés, matières et cours. Système de notation et de recommandations.</p>
       </div>
     </section>
 
     <section class="filters">
       <div class="container">
         <div class="filter-group">
-          <label>Type :</label>
-          <select>
-            <option>Tous les types</option>
-            <option>Fiches de révision</option>
-            <option>Mémoires</option>
-            <option>Rapports de stage</option>
-            <option>Polycopiés</option>
+          <label>Matière :</label>
+          <select id="filter-matiere" onchange="filterDocuments()">
+            <option value="">Toutes les matières</option>
+            <option value="anatomie">Anatomie</option>
+            <option value="physiologie">Physiologie</option>
+            <option value="biochimie">Biochimie</option>
+            <option value="droit-civil">Droit Civil</option>
+            <option value="droit-constitutionnel">Droit Constitutionnel</option>
+            <option value="genie-civil">Génie Civil</option>
+            <option value="informatique">Informatique</option>
+            <option value="marketing">Marketing</option>
+            <option value="economie">Économie</option>
           </select>
         </div>
         <div class="filter-group">
-          <label>Filière :</label>
-          <select>
-            <option>Toutes les filières</option>
-            <option>Médecine</option>
-            <option>Droit</option>
-            <option>Ingénierie</option>
-            <option>Économie</option>
+          <label>Type :</label>
+          <select id="filter-type" onchange="filterDocuments()">
+            <option value="">Tous les types</option>
+            <option value="fiche-revision">Fiches de révision</option>
+            <option value="memoire">Mémoires</option>
+            <option value="rapport-stage">Rapports de stage</option>
+            <option value="polycopie">Polycopiés</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Université :</label>
+          <select id="filter-universite" onchange="filterDocuments()">
+            <option value="">Toutes les universités</option>
+            <option value="isims">ISIMS - Sfax</option>
+            <option value="enis">ENIS - Sfax</option>
+            <option value="fms">FMS - Sfax</option>
+            <option value="fsjps">FSJPS - Sfax</option>
+            <option value="enisia">ENISIA - Sousse</option>
+            <option value="fst">FST - Tunis</option>
+            <option value="insat">INSAT - Tunis</option>
+            <option value="fmd">FMD - Tunis</option>
           </select>
         </div>
         <div class="filter-group">
           <label>Note minimale :</label>
-          <select>
-            <option>Toutes les notes</option>
-            <option>4 étoiles et plus</option>
-            <option>3 étoiles et plus</option>
+          <select id="filter-rating" onchange="filterDocuments()">
+            <option value="">Toutes les notes</option>
+            <option value="4">4 étoiles et plus</option>
+            <option value="3">3 étoiles et plus</option>
           </select>
         </div>
       </div>
@@ -78,76 +103,148 @@
 
     <section class="resources">
       <div class="container">
-        <div class="resource-list">
-          <div class="resource-item">
-            <div class="resource-icon">📄</div>
-            <div class="resource-info">
-              <h3>Fiches de révision médecine dentaire</h3>
-              <p>Fiches complètes par chapitre avec schémas anatomiques, définitions clés, QCM récapitulatifs et moyens mnémotechniques. Couvre tout le programme PACES dentaire.</p>
-              <div class="resource-meta">
-                <span>Médecine · PACES</span>
-                <span class="rating">★★★★★ (4.9)</span>
-                <span class="price">15€</span>
-              </div>
-            </div>
-            <a href="#" class="btn-view">Voir</a>
-          </div>
+        <div class="resource-list" id="documents-list">
+          <!-- Documents will be dynamically loaded here -->
+        </div>
+        <div id="no-results" class="no-results" style="display: none;">
+          <p>Aucun document ne correspond à vos critères de recherche.</p>
+        </div>
+      </div>
+    </section>
 
-          <div class="resource-item">
-            <div class="resource-icon">📄</div>
-            <div class="resource-info">
-              <h3>Mémoire génie civil exemple PDF</h3>
-              <p>Mémoire de master complet sur la construction durable avec problématique, méthodologie, résultats et conclusion. Structure type pour inspiration.</p>
-              <div class="resource-meta">
-                <span>Ingénierie · Master</span>
-                <span class="rating">★★★★☆ (4.6)</span>
-                <span class="price">20€</span>
-              </div>
-            </div>
-            <a href="#" class="btn-view">Voir</a>
+    <!-- Matières et Cours Section -->
+    <section class="matieres-content">
+      <div class="container">
+        <div class="matieres-header">
+          <h2>Matières et Cours</h2>
+          <p>Ajoutez des cours à votre bibliothèque pour recevoir des recommandations et être notifié quand de nouveaux documents sont publiés.</p>
+          <div class="search-box-matieres">
+            <input type="text" id="search-courses" placeholder="Chercher par nom de cours ou code" />
+            <button onclick="searchCourses()">🔍</button>
           </div>
+        </div>
 
-          <div class="resource-item">
-            <div class="resource-icon">📄</div>
-            <div class="resource-info">
-              <h3>Rapport de stage marketing digital L3</h3>
-              <p>Rapport complet avec contexte entreprise, missions réalisées, compétences acquises et réflexion personnelle. Format professionnel.</p>
-              <div class="resource-meta">
-                <span>Économie · L3</span>
-                <span class="rating">★★★★☆ (4.5)</span>
-                <span class="price">12€</span>
+        <div class="faculty-section">
+          <h3>🏥 Faculté de Médecine</h3>
+          <div class="courses-list">
+            <div class="course-item">
+              <div class="course-icon">📚</div>
+              <div class="course-info">
+                <h4>Anatomie Humaine</h4>
+                <p>Médecine (Licence)</p>
+                <div class="course-stats">
+                  <span>📄 234 documents</span>
+                  <span>👥 456 étudiants</span>
+                </div>
               </div>
+              <button class="btn-follow-course" onclick="followCourse('anatomie-humaine')">Suivre</button>
             </div>
-            <a href="#" class="btn-view">Voir</a>
-          </div>
 
-          <div class="resource-item">
-            <div class="resource-icon">📄</div>
-            <div class="resource-info">
-              <h3>Polycopiés droit administratif L2</h3>
-              <p>Cours complets avec cas pratiques, jurisprudence et schémas récapitulatifs. Idéal pour révisions partiels et examens finaux.</p>
-              <div class="resource-meta">
-                <span>Droit · L2</span>
-                <span class="rating">★★★★★ (4.7)</span>
-                <span class="price">10€</span>
+            <div class="course-item">
+              <div class="course-icon">📚</div>
+              <div class="course-info">
+                <h4>Physiologie</h4>
+                <p>Médecine (Licence)</p>
+                <div class="course-stats">
+                  <span>📄 189 documents</span>
+                  <span>👥 321 étudiants</span>
+                </div>
               </div>
+              <button class="btn-follow-course" onclick="followCourse('physiologie')">Suivre</button>
             </div>
-            <a href="#" class="btn-view">Voir</a>
-          </div>
 
-          <div class="resource-item">
-            <div class="resource-icon">📄</div>
-            <div class="resource-info">
-              <h3>Fiches révision biochimie médecine</h3>
-              <p>Fiches synthétiques par chapitre avec cycles métaboliques, formules chimiques et tableaux récapitulatifs. Parfait pour examens.</p>
-              <div class="resource-meta">
-                <span>Médecine · L2</span>
-                <span class="rating">★★★★★ (4.8)</span>
-                <span class="price">18€</span>
+            <div class="course-item">
+              <div class="course-icon">📚</div>
+              <div class="course-info">
+                <h4>Biochimie</h4>
+                <p>Médecine (Licence)</p>
+                <div class="course-stats">
+                  <span>📄 156 documents</span>
+                  <span>👥 278 étudiants</span>
+                </div>
               </div>
+              <button class="btn-follow-course" onclick="followCourse('biochimie')">Suivre</button>
             </div>
-            <a href="#" class="btn-view">Voir</a>
           </div>
+        </div>
+
+        <div class="faculty-section">
+          <h3>⚖️ Faculté de Droit</h3>
+          <div class="courses-list">
+            <div class="course-item">
+              <div class="course-icon">📚</div>
+              <div class="course-info">
+                <h4>Droit Constitutionnel</h4>
+                <p>Droit (L1)</p>
+                <div class="course-stats">
+                  <span>📄 312 documents</span>
+                  <span>👥 567 étudiants</span>
+                </div>
+              </div>
+              <button class="btn-follow-course" onclick="followCourse('droit-constitutionnel')">Suivre</button>
+            </div>
+
+            <div class="course-item">
+              <div class="course-icon">📚</div>
+              <div class="course-info">
+                <h4>Droit Civil</h4>
+                <p>Droit (L1)</p>
+                <div class="course-stats">
+                  <span>📄 278 documents</span>
+                  <span>👥 489 étudiants</span>
+                </div>
+              </div>
+              <button class="btn-follow-course" onclick="followCourse('droit-civil')">Suivre</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="faculty-section">
+          <h3>🔧 École d'Ingénierie</h3>
+          <div class="courses-list">
+            <div class="course-item">
+              <div class="course-icon">📚</div>
+              <div class="course-info">
+                <h4>Mathématiques Appliquées</h4>
+                <p>Ingénierie (L2)</p>
+                <div class="course-stats">
+                  <span>📄 445 documents</span>
+                  <span>👥 678 étudiants</span>
+                </div>
+              </div>
+              <button class="btn-follow-course" onclick="followCourse('mathematiques-appliquees')">Suivre</button>
+            </div>
+
+            <div class="course-item">
+              <div class="course-icon">📚</div>
+              <div class="course-info">
+                <h4>Programmation Python</h4>
+                <p>Informatique (L2)</p>
+                <div class="course-stats">
+                  <span>📄 389 documents</span>
+                  <span>👥 512 étudiants</span>
+                </div>
+              </div>
+              <button class="btn-follow-course" onclick="followCourse('programmation-python')">Suivre</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="add-course-section">
+          <h3>Ajouter une nouvelle matière</h3>
+          <form class="add-course-form" onsubmit="addNewCourse(event)">
+            <input type="text" id="new-course-name" placeholder="Nom du cours" required />
+            <select id="new-course-faculty" required>
+              <option value="">Sélectionner la faculté</option>
+              <option value="medecine">Médecine</option>
+              <option value="droit">Droit</option>
+              <option value="ingenierie">Ingénierie</option>
+              <option value="economie">Économie</option>
+              <option value="prepa">Prépa</option>
+            </select>
+            <input type="text" id="new-course-code" placeholder="Code du cours (ex: MED101)" />
+            <button type="submit">Ajouter le cours</button>
+          </form>
         </div>
       </div>
     </section>
@@ -164,38 +261,24 @@
   <footer>
     <div class="container">
       <div class="footer-brand">
-        <div class="footer-logo-text">
-          <span class="footer-logo-name">EDUEXCHANGE</span>
-          <span class="footer-logo-slogan">Le marché intelligent du savoir étudiant</span>
-        </div>
+        
       </div>
-      <p>&copy; 2025 EDUEXCHANGE – Le marché intelligent du savoir étudiant</p>
+      <p>&copy; 2025  Eduتونسي  – Le marché intelligent du savoir étudiant</p>
       <nav class="footer-nav">
         <a href="index.html">Accueil</a>
         <a href="rebook-corner.html">ReBook Corner</a>
         <a href="doclab.html">DocLab</a>
         <a href="code-data-pool.html">Code & Data Pool</a>
         <a href="pitchfactory.html">PitchFactory</a>
-        <a href="projectkit-store.html">ProjectKIT Store</a>
-        <a href="matieres.html">Matières</a>
         <a href="upload.html">Déposer</a>
       </nav>
     </div>
   </footer>
 
   <!-- Shopping Cart Bottom Bar -->
-  <div id="cart-bottom-bar" class="cart-bottom-bar">
-    <div class="cart-bottom-content">
-      <div class="cart-info">
-        <span class="cart-icon-bottom">🛒</span>
-        <span class="cart-count" id="cart-count-bottom">0 article(s)</span>
-        <span class="cart-total-bottom">Total : <strong id="cart-total-bottom">0 TND</strong></span>
-      </div>
-      <div class="cart-bottom-actions">
-        <button class="btn-view-cart" onclick="toggleCartBottom()">Voir le panier</button>
-        <button class="btn-checkout-bottom" onclick="checkout()">Valider</button>
-      </div>
-    </div>
+  <div id="cart-bottom-bar" class="cart-bottom-bar" onclick="toggleCartBottom()">
+    <span class="cart-icon-bottom">🛒</span>
+    <span class="cart-badge-bottom" id="cart-badge-bottom">0</span>
   </div>
 
   <!-- Cart Sidebar -->
@@ -223,6 +306,86 @@
       <div id="document-content" class="document-viewer">
         <!-- Document content will be loaded here -->
       </div>
+    </div>
+  </div>
+
+  <!-- Login Modal -->
+  <div id="login-modal" class="modal">
+    <div class="modal-content login-modal-content">
+      <span class="modal-close" onclick="closeModal('login-modal')">&times;</span>
+      <div class="login-header">
+        <h2>Bienvenue sur  Eduتونسي </h2>
+        <p class="login-subtitle">Connecte-toi pour accéder aux notes de révision</p>
+      </div>
+      
+      <!-- Visitor Profile -->
+      <div class="visitor-profile" id="visitor-profile">
+        <div class="visitor-icon-header">
+          <div class="visitor-icon">👤</div>
+          <h3 class="visitor-title">Profil Visiteur</h3>
+        </div>
+        <div class="visitor-stats">
+          <div class="visitor-stat-item">
+            <span class="visitor-stat-number" id="visitor-downloads">0</span>
+            <span class="visitor-stat-label">Téléchargements</span>
+          </div>
+          <div class="visitor-stat-item">
+            <span class="visitor-stat-number" id="visitor-uploads">0</span>
+            <span class="visitor-stat-label">Uploads</span>
+          </div>
+          <div class="visitor-stat-item">
+            <span class="visitor-stat-number" id="visitor-following">0</span>
+            <span class="visitor-stat-label">Suivre</span>
+          </div>
+        </div>
+        <p class="visitor-message">Connecte-toi pour sauvegarder tes statistiques et accéder à plus de fonctionnalités</p>
+      </div>
+
+      <div class="login-divider">
+        <span>ou continuer via e-mail</span>
+      </div>
+
+      <form onsubmit="handleLogin(event)" id="login-form">
+        <input type="email" id="login-email" placeholder="Email étudiant" required />
+        <span class="error-message" id="login-email-error"></span>
+        <input type="password" id="login-password" placeholder="Mot de passe" required />
+        <span class="error-message" id="login-password-error"></span>
+        <button type="submit" class="btn-login-submit">Se connecter</button>
+      </form>
+      
+      <p class="login-footer">
+        Nouveau sur  Eduتونسي  ? <a href="#" onclick="closeModal('login-modal'); openModal('signup-modal'); return false;">Créer un compte</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- Signup Modal -->
+  <div id="signup-modal" class="modal">
+    <div class="modal-content login-modal-content">
+      <span class="modal-close" onclick="closeModal('signup-modal')">&times;</span>
+      <div class="login-header">
+        <h2>Bienvenue sur  Eduتونسي </h2>
+        <p class="login-subtitle">Crée ton compte pour accéder à toutes les fonctionnalités</p>
+      </div>
+      <form onsubmit="handleSignup(event)" id="signup-form">
+        <input type="text" id="signup-name" placeholder="Nom complet" required />
+        <input type="email" id="signup-email" placeholder="Email étudiant" required />
+        <span class="error-message" id="signup-email-error"></span>
+        <input type="password" id="signup-password" placeholder="Mot de passe (min. 8 caractères)" required />
+        <span class="error-message" id="signup-password-error"></span>
+        <select id="signup-faculty" required>
+          <option value="">Sélectionner votre faculté</option>
+          <option value="medecine">Médecine</option>
+          <option value="droit">Droit</option>
+          <option value="ingenierie">Ingénierie</option>
+          <option value="economie">Économie</option>
+          <option value="prepa">Prépa</option>
+        </select>
+        <button type="submit" class="btn-login-submit">Créer mon compte</button>
+      </form>
+      <p class="login-footer">
+        Déjà un compte ? <a href="#" onclick="closeModal('signup-modal'); openModal('login-modal'); return false;">Se connecter</a>
+      </p>
     </div>
   </div>
 

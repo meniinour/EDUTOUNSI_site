@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <title>Dataset projet machine learning étudiant – Code & Data Pool | EDUEXCHANGE</title>
+  <title>Dataset projet machine learning étudiant – Code & Data Pool |  Eduتونسي </title>
   <meta name="description" content="Scripts, jeux de données, modèles 3D pour projets étudiants. Dataset machine learning, scripts Python data science, simulations ingénierie." />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" type="image/x-icon" href="favicon.ico" />
@@ -13,7 +13,7 @@
     <nav class="navbar">
       <div class="container">
         <a href="index.html" class="logo-container">
-          <img src="EduExchange_logo.png" alt="EDUEXCHANGE Logo" class="logo-img" />
+          <img src="EDUTOUNSI.png" alt=" Eduتونسي  Logo" class="logo-img" />
         </a>
         <ul class="nav-menu">
           <li><a href="index.html">Accueil</a></li>
@@ -21,18 +21,24 @@
           <li><a href="doclab.html">Documents</a></li>
           <li><a href="code-data-pool.html" class="active">Code & Data</a></li>
           <li><a href="pitchfactory.html">Templates</a></li>
-          <li><a href="projectkit-store.html">Kits</a></li>
-          <li><a href="matieres.html">Matières</a></li>
           <li><a href="upload.html">Déposer</a></li>
         </ul>
         <div class="nav-actions" id="nav-actions">
           <div id="user-menu" class="user-menu-container">
-            <a href="index.html#login-modal" class="btn-login">Se connecter</a>
-            <a href="index.html#signup-modal" class="btn-signup">Créer un compte</a>
+            <a href="#login-modal" class="btn-login" onclick="openModal('login-modal'); return false;">Se connecter</a>
           </div>
         </div>
       </div>
     </nav>
+    <!-- Visitor Profile Icon -->
+    <div class="visitor-profile-icon" id="visitor-profile-icon" onclick="openModal('login-modal')">
+      <div class="visitor-icon-small">👤</div>
+      <div class="visitor-stats-mini">
+        <span id="visitor-downloads-mini">⬇️ 0</span>
+        <span id="visitor-uploads-mini">⬆️ 0</span>
+        <span id="visitor-following-mini">⭐ 0</span>
+      </div>
+    </div>
   </header>
 
   <main>
@@ -90,63 +96,129 @@
                 <span class="price">Gratuit</span>
               </div>
             </div>
-            <a href="#" class="btn-view">Télécharger</a>
+            <div class="resource-actions">
+              <button class="btn-view" onclick="viewCode(30)">Voir le code</button>
+              <button class="btn-download" onclick="handlePurchase(30, 'Dataset pour projet machine learning étudiant', 0)">Télécharger</button>
+            </div>
           </div>
 
           <div class="resource-item">
             <div class="resource-icon">💻</div>
             <div class="resource-info">
-              <h3>Script Python projet data science licence</h3>
-              <p>Script complet pour analyse de données avec pandas, visualisations matplotlib et exemples de régression linéaire. Code commenté et pédagogique.</p>
+              <h3>Script Python analyse données pandas</h3>
+              <p>Script complet pour analyse de données avec pandas, visualisations matplotlib et exemples de régression linéaire. Code commenté et pédagogique. Format: .py</p>
               <div class="resource-meta">
                 <span>Data Science · Python</span>
                 <span class="rating">★★★★☆ (4.6)</span>
-                <span class="price">8€</span>
+                <span class="price">26 TND</span>
               </div>
             </div>
-            <a href="#" class="btn-view">Voir</a>
+            <div class="resource-actions">
+              <button class="btn-view" onclick="viewCode(31)">Voir le code</button>
+              <button class="btn-add-cart" onclick="handlePurchase(31, 'Script Python analyse données pandas', 8)">Télécharger</button>
+            </div>
           </div>
 
           <div class="resource-item">
             <div class="resource-icon">💻</div>
             <div class="resource-info">
               <h3>Modèle 3D projet ingénierie étudiant</h3>
-              <p>Modèles 3D de pièces mécaniques (format STL) pour projets de conception assistée par ordinateur. Inclut documentation technique.</p>
+              <p>Modèles 3D de pièces mécaniques (format STL) pour projets de conception assistée par ordinateur. Inclut documentation technique et fichiers source.</p>
               <div class="resource-meta">
                 <span>Ingénierie · CAO</span>
                 <span class="rating">★★★★☆ (4.5)</span>
-                <span class="price">12€</span>
+                <span class="price">40 TND</span>
               </div>
             </div>
-            <a href="#" class="btn-view">Voir</a>
+            <div class="resource-actions">
+              <button class="btn-view" onclick="viewCode(32)">Voir le modèle</button>
+              <button class="btn-add-cart" onclick="handlePurchase(32, 'Modèle 3D projet ingénierie étudiant', 12)">Télécharger</button>
+            </div>
           </div>
 
           <div class="resource-item">
             <div class="resource-icon">💻</div>
             <div class="resource-info">
               <h3>Simulation mécanique des fluides - Code MATLAB</h3>
-              <p>Script MATLAB pour simulation CFD avec documentation, paramètres d'entrée et exemples de résultats. Adapté projets ingénierie.</p>
+              <p>Script MATLAB pour simulation CFD avec documentation, paramètres d'entrée et exemples de résultats. Adapté projets ingénierie. Format: .m</p>
               <div class="resource-meta">
                 <span>Ingénierie · Simulation</span>
                 <span class="rating">★★★★☆ (4.4)</span>
-                <span class="price">15€</span>
+                <span class="price">50 TND</span>
               </div>
             </div>
-            <a href="#" class="btn-view">Voir</a>
+            <div class="resource-actions">
+              <button class="btn-view" onclick="viewCode(33)">Voir le code</button>
+              <button class="btn-add-cart" onclick="handlePurchase(33, 'Simulation mécanique des fluides - Code MATLAB', 15)">Télécharger</button>
+            </div>
           </div>
 
           <div class="resource-item">
             <div class="resource-icon">💻</div>
             <div class="resource-info">
-              <h3>Notebook Jupyter classification images</h3>
-              <p>Notebook complet avec dataset d'images, modèle CNN TensorFlow et évaluation. Parfait pour projets deep learning étudiants.</p>
+              <h3>Notebook Jupyter classification images CNN</h3>
+              <p>Notebook complet avec dataset d'images, modèle CNN TensorFlow et évaluation. Parfait pour projets deep learning étudiants. Format: .ipynb</p>
               <div class="resource-meta">
                 <span>Machine Learning · Deep Learning</span>
                 <span class="rating">★★★★★ (4.9)</span>
-                <span class="price">20€</span>
+                <span class="price">66 TND</span>
               </div>
             </div>
-            <a href="#" class="btn-view">Voir</a>
+            <div class="resource-actions">
+              <button class="btn-view" onclick="viewCode(34)">Voir le code</button>
+              <button class="btn-add-cart" onclick="handlePurchase(34, 'Notebook Jupyter classification images CNN', 20)">Télécharger</button>
+            </div>
+          </div>
+
+          <div class="resource-item">
+            <div class="resource-icon">💻</div>
+            <div class="resource-info">
+              <h3>API REST Node.js + Express - Projet étudiant</h3>
+              <p>Code source complet d'une API REST avec authentification JWT, base de données MongoDB, tests unitaires. Documentation incluse. Format: .js</p>
+              <div class="resource-meta">
+                <span>Développement Web · Node.js</span>
+                <span class="rating">★★★★★ (4.8)</span>
+                <span class="price">55 TND</span>
+              </div>
+            </div>
+            <div class="resource-actions">
+              <button class="btn-view" onclick="viewCode(35)">Voir le code</button>
+              <button class="btn-add-cart" onclick="handlePurchase(35, 'API REST Node.js + Express - Projet étudiant', 17)">Télécharger</button>
+            </div>
+          </div>
+
+          <div class="resource-item">
+            <div class="resource-icon">💻</div>
+            <div class="resource-info">
+              <h3>Application React gestion bibliothèque</h3>
+              <p>Application React complète avec hooks, routing, state management. Code source avec commentaires détaillés. Parfait pour apprendre React. Format: .jsx</p>
+              <div class="resource-meta">
+                <span>Développement Web · React</span>
+                <span class="rating">★★★★☆ (4.7)</span>
+                <span class="price">45 TND</span>
+              </div>
+            </div>
+            <div class="resource-actions">
+              <button class="btn-view" onclick="viewCode(36)">Voir le code</button>
+              <button class="btn-add-cart" onclick="handlePurchase(36, 'Application React gestion bibliothèque', 14)">Télécharger</button>
+            </div>
+          </div>
+
+          <div class="resource-item">
+            <div class="resource-icon">💻</div>
+            <div class="resource-info">
+              <h3>Algorithme tri et recherche - Python</h3>
+              <p>Implémentation complète d'algorithmes de tri (quicksort, mergesort) et recherche (binary search) avec explications et complexité. Format: .py</p>
+              <div class="resource-meta">
+                <span>Algorithmes · Python</span>
+                <span class="rating">★★★★☆ (4.6)</span>
+                <span class="price">Gratuit</span>
+              </div>
+            </div>
+            <div class="resource-actions">
+              <button class="btn-view" onclick="viewCode(37)">Voir le code</button>
+              <button class="btn-download" onclick="handlePurchase(37, 'Algorithme tri et recherche - Python', 0)">Télécharger</button>
+            </div>
           </div>
         </div>
       </div>
@@ -164,38 +236,24 @@
   <footer>
     <div class="container">
       <div class="footer-brand">
-        <div class="footer-logo-text">
-          <span class="footer-logo-name">EDUEXCHANGE</span>
-          <span class="footer-logo-slogan">Le marché intelligent du savoir étudiant</span>
-        </div>
+        
       </div>
-      <p>&copy; 2025 EDUEXCHANGE – Le marché intelligent du savoir étudiant</p>
+      <p>&copy; 2025 Eduتونسي – Le marché intelligent du savoir étudiant</p>
       <nav class="footer-nav">
         <a href="index.html">Accueil</a>
         <a href="rebook-corner.html">ReBook Corner</a>
         <a href="doclab.html">DocLab</a>
         <a href="code-data-pool.html">Code & Data Pool</a>
         <a href="pitchfactory.html">PitchFactory</a>
-        <a href="projectkit-store.html">ProjectKIT Store</a>
-        <a href="matieres.html">Matières</a>
         <a href="upload.html">Déposer</a>
       </nav>
     </div>
   </footer>
 
   <!-- Shopping Cart Bottom Bar -->
-  <div id="cart-bottom-bar" class="cart-bottom-bar">
-    <div class="cart-bottom-content">
-      <div class="cart-info">
-        <span class="cart-icon-bottom">🛒</span>
-        <span class="cart-count" id="cart-count-bottom">0 article(s)</span>
-        <span class="cart-total-bottom">Total : <strong id="cart-total-bottom">0 TND</strong></span>
-      </div>
-      <div class="cart-bottom-actions">
-        <button class="btn-view-cart" onclick="toggleCartBottom()">Voir le panier</button>
-        <button class="btn-checkout-bottom" onclick="checkout()">Valider</button>
-      </div>
-    </div>
+  <div id="cart-bottom-bar" class="cart-bottom-bar" onclick="toggleCartBottom()">
+    <span class="cart-icon-bottom">🛒</span>
+    <span class="cart-badge-bottom" id="cart-badge-bottom">0</span>
   </div>
 
   <!-- Cart Sidebar -->
@@ -223,6 +281,86 @@
       <div id="document-content" class="document-viewer">
         <!-- Document content will be loaded here -->
       </div>
+    </div>
+  </div>
+
+  <!-- Login Modal -->
+  <div id="login-modal" class="modal">
+    <div class="modal-content login-modal-content">
+      <span class="modal-close" onclick="closeModal('login-modal')">&times;</span>
+      <div class="login-header">
+        <h2>Bienvenue sur  Eduتونسي </h2>
+        <p class="login-subtitle">Connecte-toi pour accéder aux notes de révision</p>
+      </div>
+      
+      <!-- Visitor Profile -->
+      <div class="visitor-profile" id="visitor-profile">
+        <div class="visitor-icon-header">
+          <div class="visitor-icon">👤</div>
+          <h3 class="visitor-title">Profil Visiteur</h3>
+        </div>
+        <div class="visitor-stats">
+          <div class="visitor-stat-item">
+            <span class="visitor-stat-number" id="visitor-downloads">0</span>
+            <span class="visitor-stat-label">Téléchargements</span>
+          </div>
+          <div class="visitor-stat-item">
+            <span class="visitor-stat-number" id="visitor-uploads">0</span>
+            <span class="visitor-stat-label">Uploads</span>
+          </div>
+          <div class="visitor-stat-item">
+            <span class="visitor-stat-number" id="visitor-following">0</span>
+            <span class="visitor-stat-label">Suivre</span>
+          </div>
+        </div>
+        <p class="visitor-message">Connecte-toi pour sauvegarder tes statistiques et accéder à plus de fonctionnalités</p>
+      </div>
+
+      <div class="login-divider">
+        <span>ou continuer via e-mail</span>
+      </div>
+
+      <form onsubmit="handleLogin(event)" id="login-form">
+        <input type="email" id="login-email" placeholder="Email étudiant" required />
+        <span class="error-message" id="login-email-error"></span>
+        <input type="password" id="login-password" placeholder="Mot de passe" required />
+        <span class="error-message" id="login-password-error"></span>
+        <button type="submit" class="btn-login-submit">Se connecter</button>
+      </form>
+      
+      <p class="login-footer">
+        Nouveau sur  Eduتونسي  ? <a href="#" onclick="closeModal('login-modal'); openModal('signup-modal'); return false;">Créer un compte</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- Signup Modal -->
+  <div id="signup-modal" class="modal">
+    <div class="modal-content login-modal-content">
+      <span class="modal-close" onclick="closeModal('signup-modal')">&times;</span>
+      <div class="login-header">
+        <h2>Bienvenue sur  Eduتونسي </h2>
+        <p class="login-subtitle">Crée ton compte pour accéder à toutes les fonctionnalités</p>
+      </div>
+      <form onsubmit="handleSignup(event)" id="signup-form">
+        <input type="text" id="signup-name" placeholder="Nom complet" required />
+        <input type="email" id="signup-email" placeholder="Email étudiant" required />
+        <span class="error-message" id="signup-email-error"></span>
+        <input type="password" id="signup-password" placeholder="Mot de passe (min. 8 caractères)" required />
+        <span class="error-message" id="signup-password-error"></span>
+        <select id="signup-faculty" required>
+          <option value="">Sélectionner votre faculté</option>
+          <option value="medecine">Médecine</option>
+          <option value="droit">Droit</option>
+          <option value="ingenierie">Ingénierie</option>
+          <option value="economie">Économie</option>
+          <option value="prepa">Prépa</option>
+        </select>
+        <button type="submit" class="btn-login-submit">Créer mon compte</button>
+      </form>
+      <p class="login-footer">
+        Déjà un compte ? <a href="#" onclick="closeModal('signup-modal'); openModal('login-modal'); return false;">Se connecter</a>
+      </p>
     </div>
   </div>
 

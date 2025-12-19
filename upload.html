@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <title>Déposer un document – EDUEXCHANGE</title>
+  <title>Déposer un document –  Eduتونسي </title>
   <meta name="description" content="Partagez vos documents pour accéder au contenu Premium. Déposez 3 documents ou plus pour obtenir 15 jours d'accès Premium." />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" type="image/x-icon" href="favicon.ico" />
@@ -13,7 +13,7 @@
     <nav class="navbar">
       <div class="container">
         <a href="index.html" class="logo-container">
-          <img src="EduExchange_logo.png" alt="EDUEXCHANGE Logo" class="logo-img" />
+          <img src="EDUTOUNSI.png" alt=" Eduتونسي  Logo" class="logo-img" />
         </a>
         <ul class="nav-menu">
           <li><a href="index.html">Accueil</a></li>
@@ -21,18 +21,24 @@
           <li><a href="doclab.html">Documents</a></li>
           <li><a href="code-data-pool.html">Code & Data</a></li>
           <li><a href="pitchfactory.html">Templates</a></li>
-          <li><a href="projectkit-store.html">Kits</a></li>
-          <li><a href="matieres.html">Matières</a></li>
           <li><a href="upload.html" class="active">Déposer</a></li>
         </ul>
         <div class="nav-actions" id="nav-actions">
           <div id="user-menu" class="user-menu-container">
-            <a href="index.html#login-modal" class="btn-login">Se connecter</a>
-            <a href="index.html#signup-modal" class="btn-signup">Créer un compte</a>
+            <a href="#login-modal" class="btn-login" onclick="openModal('login-modal'); return false;">Se connecter</a>
           </div>
         </div>
       </div>
     </nav>
+    <!-- Visitor Profile Icon -->
+    <div class="visitor-profile-icon" id="visitor-profile-icon" onclick="openModal('login-modal')">
+      <div class="visitor-icon-small">👤</div>
+      <div class="visitor-stats-mini">
+        <span id="visitor-downloads-mini">⬇️ 0</span>
+        <span id="visitor-uploads-mini">⬆️ 0</span>
+        <span id="visitor-following-mini">⭐ 0</span>
+      </div>
+    </div>
   </header>
 
   <main>
@@ -92,13 +98,23 @@
             <button class="btn-continue" onclick="goToStep(2)">Continuer vers les détails</button>
           </div>
 
+          <!-- Details Section (Step 2) -->
+          <div id="upload-details-section" class="upload-details-section" style="display: none;">
+            <h2>Ajouter les détails de vos documents</h2>
+            <div id="files-details-list"></div>
+            <div class="upload-details-actions">
+              <button class="btn-back" onclick="goToStep(1)">Retour</button>
+              <button class="btn-submit" onclick="submitUpload()">Terminer l'upload</button>
+            </div>
+          </div>
+
           <div class="upload-alternative">
             <p>Aucun document à partager ? Pas de souci !</p>
             <button class="btn-trial" onclick="openModal('trial-modal')">Obtiens un essai gratuit de 30 jours</button>
           </div>
 
           <div class="upload-disclaimer">
-            <p>En téléchargeant vos documents sur EDUEXCHANGE, vous attestez que vous possédez les droits d'auteur relatifs aux documents ou que vous avez l'autorisation expresse de leurs propriétaires pour utiliser et partager ces documents.</p>
+            <p>En téléchargeant vos documents sur  Eduتونسي , vous attestez que vous possédez les droits d'auteur relatifs aux documents ou que vous avez l'autorisation expresse de leurs propriétaires pour utiliser et partager ces documents.</p>
           </div>
         </div>
       </div>
@@ -116,41 +132,107 @@
   </div>
 
   <!-- Cart Bottom Bar -->
-  <div id="cart-bottom-bar" class="cart-bottom-bar">
-    <div class="cart-bottom-content">
-      <div class="cart-info">
-        <span class="cart-icon-bottom">🛒</span>
-        <span class="cart-count" id="cart-count-bottom">0 article(s)</span>
-        <span class="cart-total-bottom">Total : <strong id="cart-total-bottom">0€</strong></span>
-      </div>
-      <div class="cart-bottom-actions">
-        <button class="btn-view-cart" onclick="toggleCartBottom()">Voir le panier</button>
-        <button class="btn-checkout-bottom" onclick="checkout()">Valider</button>
-      </div>
-    </div>
+  <div id="cart-bottom-bar" class="cart-bottom-bar" onclick="toggleCartBottom()">
+    <span class="cart-icon-bottom">🛒</span>
+    <span class="cart-badge-bottom" id="cart-badge-bottom">0</span>
   </div>
 
   <footer>
     <div class="container">
       <div class="footer-brand">
-        <div class="footer-logo-text">
-          <span class="footer-logo-name">EDUEXCHANGE</span>
-          <span class="footer-logo-slogan">Le marché intelligent du savoir étudiant</span>
-        </div>
+        
       </div>
-      <p>&copy; 2025 EDUEXCHANGE – Le marché intelligent du savoir étudiant</p>
+      <p>&copy; 2025  Eduتونسي  – Le marché intelligent du savoir étudiant</p>
       <nav class="footer-nav">
         <a href="index.html">Accueil</a>
         <a href="rebook-corner.html">ReBook Corner</a>
         <a href="doclab.html">DocLab</a>
         <a href="code-data-pool.html">Code & Data Pool</a>
         <a href="pitchfactory.html">PitchFactory</a>
-        <a href="projectkit-store.html">ProjectKIT Store</a>
-        <a href="matieres.html">Matières</a>
         <a href="upload.html">Déposer</a>
       </nav>
     </div>
   </footer>
+
+  <!-- Login Modal -->
+  <div id="login-modal" class="modal">
+    <div class="modal-content login-modal-content">
+      <span class="modal-close" onclick="closeModal('login-modal')">&times;</span>
+      <div class="login-header">
+        <h2>Bienvenue sur  Eduتونسي </h2>
+        <p class="login-subtitle">Connecte-toi pour accéder aux notes de révision</p>
+      </div>
+      
+      <!-- Visitor Profile -->
+      <div class="visitor-profile" id="visitor-profile">
+        <div class="visitor-icon-header">
+          <div class="visitor-icon">👤</div>
+          <h3 class="visitor-title">Profil Visiteur</h3>
+        </div>
+        <div class="visitor-stats">
+          <div class="visitor-stat-item">
+            <span class="visitor-stat-number" id="visitor-downloads">0</span>
+            <span class="visitor-stat-label">Téléchargements</span>
+          </div>
+          <div class="visitor-stat-item">
+            <span class="visitor-stat-number" id="visitor-uploads">0</span>
+            <span class="visitor-stat-label">Uploads</span>
+          </div>
+          <div class="visitor-stat-item">
+            <span class="visitor-stat-number" id="visitor-following">0</span>
+            <span class="visitor-stat-label">Suivre</span>
+          </div>
+        </div>
+        <p class="visitor-message">Connecte-toi pour sauvegarder tes statistiques et accéder à plus de fonctionnalités</p>
+      </div>
+
+      <div class="login-divider">
+        <span>ou continuer via e-mail</span>
+      </div>
+
+      <form onsubmit="handleLogin(event)" id="login-form">
+        <input type="email" id="login-email" placeholder="Email étudiant" required />
+        <span class="error-message" id="login-email-error"></span>
+        <input type="password" id="login-password" placeholder="Mot de passe" required />
+        <span class="error-message" id="login-password-error"></span>
+        <button type="submit" class="btn-login-submit">Se connecter</button>
+      </form>
+      
+      <p class="login-footer">
+        Nouveau sur  Eduتونسي  ? <a href="#" onclick="closeModal('login-modal'); openModal('signup-modal'); return false;">Créer un compte</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- Signup Modal -->
+  <div id="signup-modal" class="modal">
+    <div class="modal-content login-modal-content">
+      <span class="modal-close" onclick="closeModal('signup-modal')">&times;</span>
+      <div class="login-header">
+        <h2>Bienvenue sur  Eduتونسي </h2>
+        <p class="login-subtitle">Crée ton compte pour accéder à toutes les fonctionnalités</p>
+      </div>
+      <form onsubmit="handleSignup(event)" id="signup-form">
+        <input type="text" id="signup-name" placeholder="Nom complet" required />
+        <input type="email" id="signup-email" placeholder="Email étudiant" required />
+        <span class="error-message" id="signup-email-error"></span>
+        <input type="password" id="signup-password" placeholder="Mot de passe (min. 8 caractères)" required />
+        <span class="error-message" id="signup-password-error"></span>
+        <select id="signup-faculty" required>
+          <option value="">Sélectionner votre faculté</option>
+          <option value="medecine">Médecine</option>
+          <option value="droit">Droit</option>
+          <option value="ingenierie">Ingénierie</option>
+          <option value="economie">Économie</option>
+          <option value="prepa">Prépa</option>
+        </select>
+        <button type="submit" class="btn-login-submit">Créer mon compte</button>
+      </form>
+      <p class="login-footer">
+        Déjà un compte ? <a href="#" onclick="closeModal('signup-modal'); openModal('login-modal'); return false;">Se connecter</a>
+      </p>
+    </div>
+  </div>
 
   <script src="script.js"></script>
   <script src="nav-common.js"></script>

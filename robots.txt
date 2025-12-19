@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.eduexchange.com/sitemap.xml
+Sitemap: https://www. Eduتونسي .com/sitemap.xml

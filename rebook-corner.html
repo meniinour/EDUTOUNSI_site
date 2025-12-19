@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <title>Acheter livres annotés prépa – ReBook Corner | EDUEXCHANGE</title>
+  <title>Acheter livres annotés prépa – ReBook Corner |  Eduتونسي </title>
   <meta name="description" content="Achetez des livres de cours annotés par des étudiants en prépa, médecine, droit ou ingénierie. Livres surlignés et commentés pour réussir vos examens." />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" type="image/x-icon" href="favicon.ico" />
@@ -13,7 +13,7 @@
     <nav class="navbar">
       <div class="container">
         <a href="index.html" class="logo-container">
-          <img src="EduExchange_logo.png" alt="EDUEXCHANGE Logo" class="logo-img" />
+          <img src="EDUTOUNSI.png" alt=" Eduتونسي  Logo" class="logo-img" />
         </a>
         <ul class="nav-menu">
           <li><a href="index.html">Accueil</a></li>
@@ -21,25 +21,36 @@
           <li><a href="doclab.html">Documents</a></li>
           <li><a href="code-data-pool.html">Code & Data</a></li>
           <li><a href="pitchfactory.html">Templates</a></li>
-          <li><a href="projectkit-store.html">Kits</a></li>
-          <li><a href="matieres.html">Matières</a></li>
           <li><a href="upload.html">Déposer</a></li>
         </ul>
         <div class="nav-actions" id="nav-actions">
           <div id="user-menu" class="user-menu-container">
-            <a href="index.html#login-modal" class="btn-login">Se connecter</a>
-            <a href="index.html#signup-modal" class="btn-signup">Créer un compte</a>
+            <a href="#login-modal" class="btn-login" onclick="openModal('login-modal'); return false;">Se connecter</a>
           </div>
         </div>
       </div>
     </nav>
+    <!-- Visitor Profile Icon -->
+    <div class="visitor-profile-icon" id="visitor-profile-icon" onclick="openModal('login-modal')">
+      <div class="visitor-icon-small">👤</div>
+      <div class="visitor-stats-mini">
+        <span id="visitor-downloads-mini">⬇️ 0</span>
+        <span id="visitor-uploads-mini">⬆️ 0</span>
+        <span id="visitor-following-mini">⭐ 0</span>
+      </div>
+    </div>
   </header>
 
   <main>
     <section class="page-header">
       <div class="container">
-        <h1>📚 ReBook Corner</h1>
-        <p>Livres de cours annotés, surlignés, commentés. Filtre par filière : médecine, droit, ingénierie, prépa.</p>
+        <div class="page-header-content">
+          <div>
+            <h1>📚 ReBook Corner</h1>
+            <p>Livres de cours annotés, surlignés, commentés. Filtre par filière : médecine, droit, ingénierie, prépa.</p>
+          </div>
+          <button class="btn-deposit-fixed" onclick="depositBook('new')">📚 Déposer un livre</button>
+        </div>
       </div>
     </section>
 
@@ -91,10 +102,12 @@
               <div class="resource-meta">
                 <span>Prépa scientifique · MPSI</span>
                 <span class="rating">★★★★★ (4.8)</span>
-                <span class="price">28€</span>
+                <span class="price">92 TND</span>
+                <span class="exchange-badge">🔄 3 échanges</span>
               </div>
             </div>
             <div class="resource-actions">
+              <button class="btn-exchange" onclick="requestExchange(10, 'Acheter livre annoté prépa ingénieur - Physique MPSI')">🔄 Demander échange</button>
               <button class="btn-view" onclick="viewDocument(10)">Voir</button>
               <button class="btn-add-cart" onclick="handlePurchase(10, 'Acheter livre annoté prépa ingénieur - Physique MPSI', 28)">Acheter</button>
             </div>
@@ -108,10 +121,12 @@
               <div class="resource-meta">
                 <span>Droit · L1</span>
                 <span class="rating">★★★★☆ (4.5)</span>
-                <span class="price">22€</span>
+                <span class="price">73 TND</span>
+                <span class="exchange-badge">🔄 5 échanges</span>
               </div>
             </div>
             <div class="resource-actions">
+              <button class="btn-exchange" onclick="requestExchange(11, 'Livre de droit constitutionnel annoté L1')">🔄 Demander échange</button>
               <button class="btn-view" onclick="viewDocument(11)">Voir</button>
               <button class="btn-add-cart" onclick="handlePurchase(11, 'Livre de droit constitutionnel annoté L1', 22)">Acheter</button>
             </div>
@@ -125,10 +140,12 @@
               <div class="resource-meta">
                 <span>Médecine · PACES</span>
                 <span class="rating">★★★★★ (4.9)</span>
-                <span class="price">35€</span>
+                <span class="price">116 TND</span>
+                <span class="exchange-badge">🔄 7 échanges</span>
               </div>
             </div>
             <div class="resource-actions">
+              <button class="btn-exchange" onclick="requestExchange(12, 'Anatomie médecine dentaire - Livre annoté')">🔄 Demander échange</button>
               <button class="btn-view" onclick="viewDocument(12)">Voir</button>
               <button class="btn-add-cart" onclick="handlePurchase(12, 'Anatomie médecine dentaire - Livre annoté', 35)">Acheter</button>
             </div>
@@ -142,10 +159,12 @@
               <div class="resource-meta">
                 <span>Prépa scientifique · PCSI</span>
                 <span class="rating">★★★★☆ (4.6)</span>
-                <span class="price">25€</span>
+                <span class="price">83 TND</span>
+                <span class="exchange-badge">🔄 2 échanges</span>
               </div>
             </div>
             <div class="resource-actions">
+              <button class="btn-exchange" onclick="requestExchange(13, 'Mathématiques prépa PCSI - Livre avec corrections')">🔄 Demander échange</button>
               <button class="btn-view" onclick="viewDocument(13)">Voir</button>
               <button class="btn-add-cart" onclick="handlePurchase(13, 'Mathématiques prépa PCSI - Livre avec corrections', 25)">Acheter</button>
             </div>
@@ -159,12 +178,123 @@
               <div class="resource-meta">
                 <span>Ingénierie · L3</span>
                 <span class="rating">★★★★☆ (4.4)</span>
-                <span class="price">30€</span>
+                <span class="price">99 TND</span>
+                <span class="exchange-badge">🔄 4 échanges</span>
               </div>
             </div>
             <div class="resource-actions">
+              <button class="btn-exchange" onclick="requestExchange(14, 'Génie civil - Mécanique des structures annoté')">🔄 Demander échange</button>
               <button class="btn-view" onclick="viewDocument(14)">Voir</button>
               <button class="btn-add-cart" onclick="handlePurchase(14, 'Génie civil - Mécanique des structures annoté', 30)">Acheter</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="resources">
+      <div class="container">
+        <h2 style="margin-bottom: 2rem;">📖 Romans et Livres Tunisiens</h2>
+        <div class="resource-list">
+          <div class="resource-item">
+            <div class="resource-icon">📚</div>
+            <div class="resource-info">
+              <h3>Histoire de la Tunisie - De l'Antiquité à nos jours</h3>
+              <p>Ouvrage complet sur l'histoire de la Tunisie, de Carthage à la révolution. Parfait pour étudiants en histoire et passionnés de culture tunisienne.</p>
+              <div class="resource-meta">
+                <span>Histoire · Tunisie</span>
+                <span class="rating">★★★★★ (4.9)</span>
+                <span class="price">65 TND</span>
+              </div>
+            </div>
+            <div class="resource-actions">
+              <button class="btn-view" onclick="viewDocument(20)">Voir</button>
+              <button class="btn-add-cart" onclick="handlePurchase(20, 'Histoire de la Tunisie - De l\'Antiquité à nos jours', 20)">Acheter</button>
+            </div>
+          </div>
+
+          <div class="resource-item">
+            <div class="resource-icon">📚</div>
+            <div class="resource-info">
+              <h3>La Statue de Sel - Mahmoud Messadi</h3>
+              <p>Roman classique de la littérature tunisienne. Édition annotée avec analyse littéraire et contexte historique.</p>
+              <div class="resource-meta">
+                <span>Littérature · Roman tunisien</span>
+                <span class="rating">★★★★☆ (4.7)</span>
+                <span class="price">45 TND</span>
+              </div>
+            </div>
+            <div class="resource-actions">
+              <button class="btn-view" onclick="viewDocument(21)">Voir</button>
+              <button class="btn-add-cart" onclick="handlePurchase(21, 'La Statue de Sel - Mahmoud Messadi', 15)">Acheter</button>
+            </div>
+          </div>
+
+          <div class="resource-item">
+            <div class="resource-icon">📚</div>
+            <div class="resource-info">
+              <h3>L'Enfant de sable - Tahar Ben Jelloun</h3>
+              <p>Roman marocain-tunisien, édition avec notes explicatives et analyse thématique. Parfait pour études littéraires.</p>
+              <div class="resource-meta">
+                <span>Littérature · Roman maghrébin</span>
+                <span class="rating">★★★★★ (4.8)</span>
+                <span class="price">52 TND</span>
+              </div>
+            </div>
+            <div class="resource-actions">
+              <button class="btn-view" onclick="viewDocument(22)">Voir</button>
+              <button class="btn-add-cart" onclick="handlePurchase(22, 'L\'Enfant de sable - Tahar Ben Jelloun', 16)">Acheter</button>
+            </div>
+          </div>
+
+          <div class="resource-item">
+            <div class="resource-icon">📚</div>
+            <div class="resource-info">
+              <h3>Culture et Traditions Tunisiennes</h3>
+              <p>Guide complet sur les traditions, coutumes et patrimoine culturel tunisien. Illustré avec photos et schémas explicatifs.</p>
+              <div class="resource-meta">
+                <span>Culture · Tunisie</span>
+                <span class="rating">★★★★☆ (4.6)</span>
+                <span class="price">58 TND</span>
+              </div>
+            </div>
+            <div class="resource-actions">
+              <button class="btn-view" onclick="viewDocument(23)">Voir</button>
+              <button class="btn-add-cart" onclick="handlePurchase(23, 'Culture et Traditions Tunisiennes', 18)">Acheter</button>
+            </div>
+          </div>
+
+          <div class="resource-item">
+            <div class="resource-icon">📚</div>
+            <div class="resource-info">
+              <h3>Littérature Tunisienne Contemporaine - Anthologie</h3>
+              <p>Collection de textes d'auteurs tunisiens contemporains avec analyses et commentaires. Idéal pour cours de littérature.</p>
+              <div class="resource-meta">
+                <span>Littérature · Anthologie</span>
+                <span class="rating">★★★★★ (4.9)</span>
+                <span class="price">72 TND</span>
+              </div>
+            </div>
+            <div class="resource-actions">
+              <button class="btn-view" onclick="viewDocument(24)">Voir</button>
+              <button class="btn-add-cart" onclick="handlePurchase(24, 'Littérature Tunisienne Contemporaine - Anthologie', 22)">Acheter</button>
+            </div>
+          </div>
+
+          <div class="resource-item">
+            <div class="resource-icon">📚</div>
+            <div class="resource-info">
+              <h3>Géographie de la Tunisie</h3>
+              <p>Manuel de géographie tunisienne avec cartes détaillées, analyses régionales et données économiques actualisées.</p>
+              <div class="resource-meta">
+                <span>Géographie · Tunisie</span>
+                <span class="rating">★★★★☆ (4.5)</span>
+                <span class="price">68 TND</span>
+              </div>
+            </div>
+            <div class="resource-actions">
+              <button class="btn-view" onclick="viewDocument(25)">Voir</button>
+              <button class="btn-add-cart" onclick="handlePurchase(25, 'Géographie de la Tunisie', 21)">Acheter</button>
             </div>
           </div>
         </div>
@@ -175,7 +305,7 @@
       <div class="container">
         <h2>Pourquoi acheter des livres annotés ?</h2>
         <p>Les livres annotés par d'autres étudiants contiennent des explications supplémentaires, des schémas, des rappels de méthodes et des mises en contexte qui complètent le manuel officiel. Ces annotations reflètent ce qui est vraiment demandé lors des examens ou concours. Pour un étudiant en prépa, en médecine, en droit ou en école d'ingénieurs, disposer de ce type de support peut faire la différence dans la réussite académique.</p>
-        <p>EDUEXCHANGE structure les livres par filière, niveau et matière, permettant un repérage rapide par mots-clés et améliorant le référencement naturel de la catégorie "livres de cours annotés". Vous pouvez également revendre vos propres livres annotés pour valoriser votre travail et aider d'autres étudiants.</p>
+        <p>Eduتونسي structure les livres par filière, niveau et matière, permettant un repérage rapide par mots-clés et améliorant le référencement naturel de la catégorie "livres de cours annotés". Vous pouvez également revendre vos propres livres annotés pour valoriser votre travail et aider d'autres étudiants.</p>
       </div>
     </section>
   </main>
@@ -183,38 +313,24 @@
   <footer>
     <div class="container">
       <div class="footer-brand">
-        <div class="footer-logo-text">
-          <span class="footer-logo-name">EDUEXCHANGE</span>
-          <span class="footer-logo-slogan">Le marché intelligent du savoir étudiant</span>
-        </div>
+        
       </div>
-      <p>&copy; 2025 EDUEXCHANGE – Le marché intelligent du savoir étudiant</p>
+      <p>&copy; 2025  Eduتونسي  – Le marché intelligent du savoir étudiant</p>
       <nav class="footer-nav">
         <a href="index.html">Accueil</a>
         <a href="rebook-corner.html">ReBook Corner</a>
         <a href="doclab.html">DocLab</a>
         <a href="code-data-pool.html">Code & Data Pool</a>
         <a href="pitchfactory.html">PitchFactory</a>
-        <a href="projectkit-store.html">ProjectKIT Store</a>
-        <a href="matieres.html">Matières</a>
         <a href="upload.html">Déposer</a>
       </nav>
     </div>
   </footer>
 
   <!-- Shopping Cart Bottom Bar -->
-  <div id="cart-bottom-bar" class="cart-bottom-bar">
-    <div class="cart-bottom-content">
-      <div class="cart-info">
-        <span class="cart-icon-bottom">🛒</span>
-        <span class="cart-count" id="cart-count-bottom">0 article(s)</span>
-        <span class="cart-total-bottom">Total : <strong id="cart-total-bottom">0 TND</strong></span>
-      </div>
-      <div class="cart-bottom-actions">
-        <button class="btn-view-cart" onclick="toggleCartBottom()">Voir le panier</button>
-        <button class="btn-checkout-bottom" onclick="checkout()">Valider</button>
-      </div>
-    </div>
+  <div id="cart-bottom-bar" class="cart-bottom-bar" onclick="toggleCartBottom()">
+    <span class="cart-icon-bottom">🛒</span>
+    <span class="cart-badge-bottom" id="cart-badge-bottom">0</span>
   </div>
 
   <!-- Cart Sidebar -->
@@ -242,6 +358,86 @@
       <div id="document-content" class="document-viewer">
         <!-- Document content will be loaded here -->
       </div>
+    </div>
+  </div>
+
+  <!-- Login Modal -->
+  <div id="login-modal" class="modal">
+    <div class="modal-content login-modal-content">
+      <span class="modal-close" onclick="closeModal('login-modal')">&times;</span>
+      <div class="login-header">
+        <h2>Bienvenue sur  Eduتونسي </h2>
+        <p class="login-subtitle">Connecte-toi pour accéder aux notes de révision</p>
+      </div>
+      
+      <!-- Visitor Profile -->
+      <div class="visitor-profile" id="visitor-profile">
+        <div class="visitor-icon-header">
+          <div class="visitor-icon">👤</div>
+          <h3 class="visitor-title">Profil Visiteur</h3>
+        </div>
+        <div class="visitor-stats">
+          <div class="visitor-stat-item">
+            <span class="visitor-stat-number" id="visitor-downloads">0</span>
+            <span class="visitor-stat-label">Téléchargements</span>
+          </div>
+          <div class="visitor-stat-item">
+            <span class="visitor-stat-number" id="visitor-uploads">0</span>
+            <span class="visitor-stat-label">Uploads</span>
+          </div>
+          <div class="visitor-stat-item">
+            <span class="visitor-stat-number" id="visitor-following">0</span>
+            <span class="visitor-stat-label">Suivre</span>
+          </div>
+        </div>
+        <p class="visitor-message">Connecte-toi pour sauvegarder tes statistiques et accéder à plus de fonctionnalités</p>
+      </div>
+
+      <div class="login-divider">
+        <span>ou continuer via e-mail</span>
+      </div>
+
+      <form onsubmit="handleLogin(event)" id="login-form">
+        <input type="email" id="login-email" placeholder="Email étudiant" required />
+        <span class="error-message" id="login-email-error"></span>
+        <input type="password" id="login-password" placeholder="Mot de passe" required />
+        <span class="error-message" id="login-password-error"></span>
+        <button type="submit" class="btn-login-submit">Se connecter</button>
+      </form>
+      
+      <p class="login-footer">
+        Nouveau sur  Eduتونسي  ? <a href="#" onclick="closeModal('login-modal'); openModal('signup-modal'); return false;">Créer un compte</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- Signup Modal -->
+  <div id="signup-modal" class="modal">
+    <div class="modal-content login-modal-content">
+      <span class="modal-close" onclick="closeModal('signup-modal')">&times;</span>
+      <div class="login-header">
+        <h2>Bienvenue sur  Eduتونسي </h2>
+        <p class="login-subtitle">Crée ton compte pour accéder à toutes les fonctionnalités</p>
+      </div>
+      <form onsubmit="handleSignup(event)" id="signup-form">
+        <input type="text" id="signup-name" placeholder="Nom complet" required />
+        <input type="email" id="signup-email" placeholder="Email étudiant" required />
+        <span class="error-message" id="signup-email-error"></span>
+        <input type="password" id="signup-password" placeholder="Mot de passe (min. 8 caractères)" required />
+        <span class="error-message" id="signup-password-error"></span>
+        <select id="signup-faculty" required>
+          <option value="">Sélectionner votre faculté</option>
+          <option value="medecine">Médecine</option>
+          <option value="droit">Droit</option>
+          <option value="ingenierie">Ingénierie</option>
+          <option value="economie">Économie</option>
+          <option value="prepa">Prépa</option>
+        </select>
+        <button type="submit" class="btn-login-submit">Créer mon compte</button>
+      </form>
+      <p class="login-footer">
+        Déjà un compte ? <a href="#" onclick="closeModal('signup-modal'); openModal('login-modal'); return false;">Se connecter</a>
+      </p>
     </div>
   </div>
 
